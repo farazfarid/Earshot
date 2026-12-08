@@ -1,0 +1,8 @@
+.build/
+build/
+.swiftpm/
+*.xcodeproj/
+xcuserdata/
+.DS_Store
+# Test recordings and synthetic TTS samples stay local (macOS voices are not ours to redistribute).
+docs/samples/*.wav

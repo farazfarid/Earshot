@@ -1,0 +1,279 @@
+=== CoreAudio ===
+
+## Device 171: PlayStation Link Adapter
+UID: AppleUSBAudioEngine:Sony Interactive Entertainment:PlayStation Link Adapter:<SERIAL>:2
+ModelUID: PlayStation Link Adapter:054C:0ECC
+Manufacturer: Sony Interactive Entertainment
+Transport: usb   ClockDomain: 1835100526
+NominalRate: 48000.0  ActualRate: 48000.0
+AvailableRates: ["8000", "11025", "16000", "22050", "24000", "32000", "44100", "48000"]
+BufferFrameSize: 512  Range: 15-4096
+Related: [171, 173]  IsHidden: 0
+-- Input: latency 74, safety offset 74, preferred stereo [1, 1]
+   Stream 172: terminal 0x6d696372, start ch 1, latency 0
+     physical: 48000 Hz, 1 ch, 16-bit sint (lpcm, 2 B/frame, flags 0xc)
+     virtual:  48000 Hz, 1 ch, 32-bit float (lpcm, 4 B/frame, flags 0x9)
+     avail physical: 48000 Hz, 1 ch, 16-bit sint (lpcm, 2 B/frame, flags 0xc) range 48000-48000
+     avail physical: 44100 Hz, 1 ch, 16-bit sint (lpcm, 2 B/frame, flags 0xc) range 44100-44100
+     avail physical: 32000 Hz, 1 ch, 16-bit sint (lpcm, 2 B/frame, flags 0xc) range 32000-32000
+     avail physical: 24000 Hz, 1 ch, 16-bit sint (lpcm, 2 B/frame, flags 0xc) range 24000-24000
+     avail physical: 22050 Hz, 1 ch, 16-bit sint (lpcm, 2 B/frame, flags 0xc) range 22050-22050
+     avail physical: 16000 Hz, 1 ch, 16-bit sint (lpcm, 2 B/frame, flags 0xc) range 16000-16000
+     avail physical: 11025 Hz, 1 ch, 16-bit sint (lpcm, 2 B/frame, flags 0xc) range 11025-11025
+     avail physical: 8000 Hz, 1 ch, 16-bit sint (lpcm, 2 B/frame, flags 0xc) range 8000-8000
+     avail physical: 48000 Hz, 1 ch, 16-bit sint (lpcm, 2 B/frame, flags 0x4c) range 48000-48000
+     avail physical: 44100 Hz, 1 ch, 16-bit sint (lpcm, 2 B/frame, flags 0x4c) range 44100-44100
+     avail physical: 32000 Hz, 1 ch, 16-bit sint (lpcm, 2 B/frame, flags 0x4c) range 32000-32000
+     avail physical: 24000 Hz, 1 ch, 16-bit sint (lpcm, 2 B/frame, flags 0x4c) range 24000-24000
+     avail physical: 22050 Hz, 1 ch, 16-bit sint (lpcm, 2 B/frame, flags 0x4c) range 22050-22050
+     avail physical: 16000 Hz, 1 ch, 16-bit sint (lpcm, 2 B/frame, flags 0x4c) range 16000-16000
+     avail physical: 11025 Hz, 1 ch, 16-bit sint (lpcm, 2 B/frame, flags 0x4c) range 11025-11025
+     avail physical: 8000 Hz, 1 ch, 16-bit sint (lpcm, 2 B/frame, flags 0x4c) range 8000-8000
+
+## Device 173: PlayStation Link Adapter
+UID: AppleUSBAudioEngine:Sony Interactive Entertainment:PlayStation Link Adapter:<SERIAL>:3
+ModelUID: PlayStation Link Adapter:054C:0ECC
+Manufacturer: Sony Interactive Entertainment
+Transport: usb   ClockDomain: 1835100526
+NominalRate: 48000.0  ActualRate: 48000.0
+AvailableRates: ["8000", "11025", "16000", "22050", "24000", "32000", "44100", "48000"]
+BufferFrameSize: 512  Range: 15-4096
+Related: [171, 173]  IsHidden: 0
+-- Output: latency 50, safety offset 50, preferred stereo [1, 2]
+   Stream 174: terminal 0x73706b72, start ch 1, latency 0
+     physical: 48000 Hz, 2 ch, 16-bit sint (lpcm, 4 B/frame, flags 0xc)
+     virtual:  48000 Hz, 2 ch, 32-bit float (lpcm, 8 B/frame, flags 0x9)
+     avail physical: 48000 Hz, 2 ch, 16-bit sint (lpcm, 4 B/frame, flags 0xc) range 48000-48000
+     avail physical: 44100 Hz, 2 ch, 16-bit sint (lpcm, 4 B/frame, flags 0xc) range 44100-44100
+     avail physical: 32000 Hz, 2 ch, 16-bit sint (lpcm, 4 B/frame, flags 0xc) range 32000-32000
+     avail physical: 24000 Hz, 2 ch, 16-bit sint (lpcm, 4 B/frame, flags 0xc) range 24000-24000
+     avail physical: 22050 Hz, 2 ch, 16-bit sint (lpcm, 4 B/frame, flags 0xc) range 22050-22050
+     avail physical: 16000 Hz, 2 ch, 16-bit sint (lpcm, 4 B/frame, flags 0xc) range 16000-16000
+     avail physical: 11025 Hz, 2 ch, 16-bit sint (lpcm, 4 B/frame, flags 0xc) range 11025-11025
+     avail physical: 8000 Hz, 2 ch, 16-bit sint (lpcm, 4 B/frame, flags 0xc) range 8000-8000
+     avail physical: 48000 Hz, 2 ch, 16-bit sint (lpcm, 4 B/frame, flags 0x4c) range 48000-48000
+     avail physical: 44100 Hz, 2 ch, 16-bit sint (lpcm, 4 B/frame, flags 0x4c) range 44100-44100
+     avail physical: 32000 Hz, 2 ch, 16-bit sint (lpcm, 4 B/frame, flags 0x4c) range 32000-32000
+     avail physical: 24000 Hz, 2 ch, 16-bit sint (lpcm, 4 B/frame, flags 0x4c) range 24000-24000
+     avail physical: 22050 Hz, 2 ch, 16-bit sint (lpcm, 4 B/frame, flags 0x4c) range 22050-22050
+     avail physical: 16000 Hz, 2 ch, 16-bit sint (lpcm, 4 B/frame, flags 0x4c) range 16000-16000
+     avail physical: 11025 Hz, 2 ch, 16-bit sint (lpcm, 4 B/frame, flags 0x4c) range 11025-11025
+     avail physical: 8000 Hz, 2 ch, 16-bit sint (lpcm, 4 B/frame, flags 0x4c) range 8000-8000
+   control 175: class evis scope outp element 0
+
+=== IORegistry (USB) ===
++-o PlayStation Link Adapter@00140000  <class IOUSBHostDevice, id 0x100046318, registered, matched, active, busy 0 (270 ms), retain 51>
+  | {
+  |   "sessionID" = <x>
+  |   "USBSpeed" = 1
+  |   "UsbLinkSpeed" = 12000000
+  |   "idProduct" = 3788
+  |   "iManufacturer" = 5
+  |   "bDeviceClass" = 239
+  |   "IOPowerManagement" = {"PowerOverrideOn"=Yes,"DevicePowerState"=2,"CurrentPowerState"=2,"CapabilityFlags"=32768,"MaxPowerState"=2,"DriverPowerState"=0}
+  |   "bcdDevice" = 518
+  |   "bMaxPacketSize0" = 64
+  |   "iProduct" = 6
+  |   "iSerialNumber" = 7
+  |   "bNumConfigurations" = 1
+  |   "USB Product Name" = "PlayStation Link Adapter"
+  |   "locationID" = 1310720
+  |   "bDeviceSubClass" = 2
+  |   "bcdUSB" = 512
+  |   "kUSBSerialNumberString" = "<SERIAL>"
+  |   "USB Address" = 4
+  |   "IOCFPlugInTypes" = {"9dc7b780-9ec0-11d4-a54f-000a27052861"="IOUSBHostFamily.kext/Contents/PlugIns/IOUSBLib.bundle"}
+  |   "kUSBCurrentConfiguration" = 1
+  |   "bDeviceProtocol" = 1
+  |   "USBPortType" = 0
+  |   "IOServiceDEXTEntitlements" = (("com.apple.developer.driverkit.transport.usb"))
+  |   "USB Vendor Name" = "Sony Interactive Entertainment"
+  |   "Device Speed" = 1
+  |   "idVendor" = 1356
+  |   "kUSBProductString" = "PlayStation Link Adapter"
+  |   "USB Serial Number" = "<SERIAL>"
+  |   "kUSBAddress" = 4
+  |   "kUSBVendorString" = "Sony Interactive Entertainment"
+  | }
+  | 
+  +-o SKY7635x HID Interface@0  <class IOUSBHostInterface, id 0x10004631e, registered, matched, active, busy 0 (52 ms), retain 12>
+  | | {
+  | |   "USBSpeed" = 1
+  | |   "iInterface" = 1
+  | |   "bInterfaceProtocol" = 0
+  | |   "bAlternateSetting" = 0
+  | |   "idProduct" = 3788
+  | |   "bcdDevice" = 518
+  | |   "USB Product Name" = "PlayStation Link Adapter"
+  | |   "locationID" = 1310720
+  | |   "bInterfaceClass" = 3
+  | |   "bInterfaceSubClass" = 0
+  | |   "IOCFPlugInTypes" = {"2d9786c6-9ef3-11d4-ad51-000a27052861"="IOUSBHostFamily.kext/Contents/PlugIns/IOUSBLib.bundle"}
+  | |   "UsbExclusiveOwner" = "AppleUserUSBHostHIDDevice"
+  | |   "USBPortType" = 0
+  | |   "kUSBString" = "SKY7635x HID Interface"
+  | |   "bInterfaceNumber" = 0
+  | |   "bConfigurationValue" = 1
+  | |   "USB Vendor Name" = "Sony Interactive Entertainment"
+  | |   "idVendor" = 1356
+  | |   "IOServiceDEXTEntitlements" = (("com.apple.developer.driverkit.transport.usb"))
+  | |   "bNumEndpoints" = 2
+  | |   "IODEXTMatchCount" = 1
+  | |   "USB Serial Number" = "<SERIAL>"
+  | | }
+  | | 
+  +-o PlayStation Link Adapter@1  <class IOUSBHostInterface, id 0x100046322, registered, matched, active, busy 0 (28 ms), retain 10>
+  | | {
+  | |   "USBSpeed" = 1
+  | |   "iInterface" = 2
+  | |   "bInterfaceProtocol" = 0
+  | |   "bAlternateSetting" = 0
+  | |   "idProduct" = 3788
+  | |   "bcdDevice" = 518
+  | |   "USB Product Name" = "PlayStation Link Adapter"
+  | |   "locationID" = 1310720
+  | |   "bInterfaceClass" = 1
+  | |   "bInterfaceSubClass" = 1
+  | |   "IOCFPlugInTypes" = {"2d9786c6-9ef3-11d4-ad51-000a27052861"="IOUSBHostFamily.kext/Contents/PlugIns/IOUSBLib.bundle"}
+  | |   "UsbExclusiveOwner" = "pid 607, usbaudiod"
+  | |   "USBPortType" = 0
+  | |   "kUSBString" = "PlayStation Link Adapter"
+  | |   "bInterfaceNumber" = 1
+  | |   "bConfigurationValue" = 1
+  | |   "USB Vendor Name" = "Sony Interactive Entertainment"
+  | |   "idVendor" = 1356
+  | |   "IOServiceDEXTEntitlements" = (("com.apple.developer.driverkit.transport.usb"))
+  | |   "bNumEndpoints" = 0
+  | |   "USB Serial Number" = "<SERIAL>"
+  | |   "IOGeneralInterest" = "IOCommand is not serializable"
+  | | }
+  | | 
+  +-o IOUSBHostInterface@2  <class IOUSBHostInterface, id 0x100046325, registered, matched, active, busy 0 (28 ms), retain 9>
+  | | {
+  | |   "USBSpeed" = 1
+  | |   "iInterface" = 0
+  | |   "bInterfaceProtocol" = 0
+  | |   "bAlternateSetting" = 0
+  | |   "idProduct" = 3788
+  | |   "bcdDevice" = 518
+  | |   "AppleUSBAudioStreamPropertiesReady" = "Yes"
+  | |   "USB Product Name" = "PlayStation Link Adapter"
+  | |   "locationID" = 1310720
+  | |   "bInterfaceClass" = 1
+  | |   "bInterfaceSubClass" = 2
+  | |   "IOCFPlugInTypes" = {"2d9786c6-9ef3-11d4-ad51-000a27052861"="IOUSBHostFamily.kext/Contents/PlugIns/IOUSBLib.bundle"}
+  | |   "UsbExclusiveOwner" = "pid 607, usbaudiod"
+  | |   "USBPortType" = 0
+  | |   "bConfigurationValue" = 1
+  | |   "bInterfaceNumber" = 2
+  | |   "USB Vendor Name" = "Sony Interactive Entertainment"
+  | |   "IOServiceDEXTEntitlements" = (("com.apple.developer.driverkit.transport.usb"))
+  | |   "idVendor" = 1356
+  | |   "bNumEndpoints" = 0
+  | |   "USB Serial Number" = "<SERIAL>"
+  | |   "IOGeneralInterest" = "IOCommand is not serializable"
+  | | }
+  | | 
+  +-o IOUSBHostInterface@3  <class IOUSBHostInterface, id 0x100046326, registered, matched, active, busy 0 (27 ms), retain 10>
+  | | {
+  | |   "USBSpeed" = 1
+  | |   "iInterface" = 0
+  | |   "bInterfaceProtocol" = 0
+  | |   "bAlternateSetting" = 1
+  | |   "idProduct" = 3788
+  | |   "bcdDevice" = 518
+  | |   "AppleUSBAudioStreamPropertiesReady" = "Yes"
+  | |   "USB Product Name" = "PlayStation Link Adapter"
+  | |   "locationID" = 1310720
+  | |   "bInterfaceClass" = 1
+  | |   "bInterfaceSubClass" = 2
+  | |   "IOCFPlugInTypes" = {"2d9786c6-9ef3-11d4-ad51-000a27052861"="IOUSBHostFamily.kext/Contents/PlugIns/IOUSBLib.bundle"}
+  | |   "UsbExclusiveOwner" = "pid 607, usbaudiod"
+  | |   "USBPortType" = 0
+  | |   "bConfigurationValue" = 1
+  | |   "bInterfaceNumber" = 3
+  | |   "USB Vendor Name" = "Sony Interactive Entertainment"
+  | |   "IOServiceDEXTEntitlements" = (("com.apple.developer.driverkit.transport.usb"))
+  | |   "idVendor" = 1356
+  | |   "bNumEndpoints" = 1
+  | |   "USB Serial Number" = "<SERIAL>"
+  | |   "IOGeneralInterest" = "IOCommand is not serializable"
+  | | }
+  | | 
+  +-o SKY76302 Bulk Control Interface@4  <class IOUSBHostInterface, id 0x100046327, registered, matched, active, busy 0 (32 ms), retain 9>
+  | | {
+  | |   "USBSpeed" = 1
+  | |   "iInterface" = 3
+  | |   "bInterfaceProtocol" = 0
+  | |   "bAlternateSetting" = 0
+  | |   "idProduct" = 3788
+  | |   "bcdDevice" = 518
+  | |   "USB Product Name" = "PlayStation Link Adapter"
+  | |   "locationID" = 1310720
+  | |   "bInterfaceClass" = 2
+  | |   "bInterfaceSubClass" = 2
+  | |   "IOCFPlugInTypes" = {"2d9786c6-9ef3-11d4-ad51-000a27052861"="IOUSBHostFamily.kext/Contents/PlugIns/IOUSBLib.bundle"}
+  | |   "UsbExclusiveOwner" = "AppleUSBACMControl"
+  | |   "USBPortType" = 0
+  | |   "kUSBString" = "SKY76302 Bulk Control Interface"
+  | |   "bInterfaceNumber" = 4
+  | |   "bConfigurationValue" = 1
+  | |   "USB Vendor Name" = "Sony Interactive Entertainment"
+  | |   "idVendor" = 1356
+  | |   "IOServiceDEXTEntitlements" = (("com.apple.developer.driverkit.transport.usb"))
+  | |   "bNumEndpoints" = 1
+  | |   "USB Serial Number" = "<SERIAL>"
+  | | }
+  | | 
+  +-o SK76302 Bulk Data Interface@5  <class IOUSBHostInterface, id 0x100046328, registered, matched, active, busy 0 (247 ms), retain 6>
+    | {
+    |   "USBSpeed" = 1
+    |   "iInterface" = 4
+    |   "bInterfaceProtocol" = 0
+    |   "bAlternateSetting" = 0
+    |   "idProduct" = 3788
+    |   "bcdDevice" = 518
+    |   "USB Product Name" = "PlayStation Link Adapter"
+    |   "locationID" = 1310720
+    |   "Product Name" = "PlayStation Link Adapter"
+    |   "bInterfaceClass" = 10
+    |   "bInterfaceSubClass" = 0
+    |   "IOCFPlugInTypes" = {"2d9786c6-9ef3-11d4-ad51-000a27052861"="IOUSBHostFamily.kext/Contents/PlugIns/IOUSBLib.bundle"}
+    |   "USBPortType" = 0
+    |   "kUSBString" = "SK76302 Bulk Data Interface"
+    |   "bInterfaceNumber" = 5
+    |   "bConfigurationValue" = 1
+    |   "USB Vendor Name" = "Sony Interactive Entertainment"
+    |   "idVendor" = 1356
+    |   "IOServiceDEXTEntitlements" = (("com.apple.developer.driverkit.transport.usb"))
+    |   "bNumEndpoints" = 2
+    |   "IODEXTMatchCount" = 1
+    |   "USB Serial Number" = "<SERIAL>"
+    | }
+    | 
+    +-o AppleUSBACMData  <class AppleUSBACMData, id 0x100046330, registered, matched, active, busy 0 (3 ms), retain 7>
+        {
+          "IOClass" = "AppleUSBACMData"
+          "CFBundleIdentifier" = "com.apple.driver.usb.cdc.acm"
+          "IOProviderClass" = "IOUSBHostInterface"
+          "IOTTYBaseName" = "usbmodem"
+          "idProduct" = 3788
+          "IOProbeScore" = 49998
+          "bInterfaceSubClass" = 0
+          "IOMatchedAtBoot" = Yes
+          "IOMatchCategory" = "IODefaultMatchCategory"
+          "IOMatchDefer" = Yes
+          "HiddenPort" = Yes
+          "IOPersonalityPublisher" = "com.apple.driver.usb.cdc.acm"
+          "idVendor" = 1356
+          "CFBundleIdentifierKernel" = "com.apple.driver.usb.cdc.acm"
+          "IOTTYSuffix" = "1405"
+          "bInterfaceClass" = 10
+        }
+        
+
+
+=== HID (Vendor 0x054C) ===
+HID: PlayStation Link Adapter vid 0x54c pid 0xecc usagePage 0xff03 usage 0x1 transport USB maxIn 271 maxOut 271 maxFeature 271
+  usage pairs: ["0xff03/0x1", "0xff00/0x1"]
+  report descriptor (343 B): 06 03 ff 09 01 a1 01 09 0c a1 02 85 f2 09 0a 95 01 75 08 15 00 25 0f 81 02 09 0b 25 06 81 02 09 14 95 0c 26 ff 00 81 02 09 15 95 20 81 02 c0 09 0c a1 02 85 f2 09 0a 95 01 25 0f 91 02 09 0b 25 06 91 02 09 14 95 0c 26 ff 00 91 02 09 15 95 20 91 02 c0 09 0c a1 02 85 f2 09 0a 95 01 25 0f b1 02 09 0b 25 06 b1 02 09 14 95 0c 26 ff 00 b1 02 09 15 95 20 b1 02 c0 09 0c a1 02 85 f3 09 0a 95 01 25 0f 81 02 09 0b 25 06 81 02 09 14 95 0c 26 ff 00 81 02 09 15 96 00 01 81 02 c0 09 0c a1 02 85 f3 09 0a 95 01 25 0f 91 02 09 0b 25 06 91 02 09 14 95 0c 26 ff 00 91 02 09 15 96 00 01 91 02 c0 09 0c a1 02 85 f3 09 0a 95 01 25 0f b1 02 09 0b 25 06 b1 02 09 14 95 0c 26 ff 00 b1 02 09 15 96 00 01 b1 02 c0 c0 06 00 ff 09 01 a1 01 09 0c a1 02 85 f0 09 50 95 01 b1 02 09 51 a1 02 05 0a 19 01 29 0c 95 0c b1 02 c0 c0 06 00 ff 09 0c a1 02 85 f1 09 52 a1 02 05 0a 19 01 2a 00 01 96 00 01 b1 02 c0 c0 06 00 ff 09 0c a1 02 85 f0 09 50 95 01 81 02 09 51 a1 02 05 0a 19 01 29 0c 95 0c 81 02 c0 06 00 ff 09 52 a1 02 05 0a 19 01 29 20 95 20 81 02 c0 c0 c0

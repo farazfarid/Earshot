@@ -1,0 +1,105 @@
+<p align="center"><img src="docs/screenshots/settings-headphones.png" width="600" alt="Pulse for Mac settings: 10-band EQ"></p>
+
+# Pulse for Mac
+
+A native macOS menu bar app and audio driver for **PlayStation Link wireless headsets** (Pulse Elite,
+Pulse Explore) on the PlayStation Link USB adapter. Volume keys work, the mic gets a real-time
+processing chain with noise suppression, and you can hear yourself (sidetone).
+
+> **Not affiliated with Sony.** Pulse for Mac is an independent open-source project. It is not made,
+> endorsed or sponsored by Sony Interactive Entertainment. PlayStation and Pulse are trademarks of their owners.
+> *(Deutsch: [README.de.md](README.de.md) – nicht mit Sony verbunden.)*
+
+## Why
+On a Mac the adapter shows up as two plain USB audio devices with **no volume or mute controls**: the
+volume keys do nothing, the mic is raw and noisy, and there is no sidetone. Pulse for Mac puts two virtual
+devices in front of the adapter and does the work in software.
+
+## Features
+**Headphones**
+- System volume, volume keys and mute (virtual device "Pulse for Mac", cubic volume curve)
+- 10-band EQ with presets (Flat, Bass Boost, FPS, Music, Movies, Voice clarity, Treble, Night) and a live curve
+- Crossfeed, balance, mono, look-ahead limiter (−0.3 dBFS)
+
+**Microphone** (virtual device "Pulse for Mac Mic", 48 kHz, no resampling)
+- High-pass → RNNoise noise suppression → gate/expander → auto level (AGC) → compressor → de-esser → voice EQ → limiter
+- Presets: Party Chat, Discord/Calls, Neutral, Streaming. Every stage can be switched off.
+- Own-voice tracking so the gate and AGC ignore people talking in the background
+- Live meters, A/B switch (raw vs. processed), 8-second test recording saved as A/B WAV pair
+- Real-time safe: no allocation, no locks, no Swift in the audio thread; parameters via seqlock
+
+**Sidetone** – hear your own voice, direct (lowest delay) or processed, adjustable level
+
+**Mac integration**
+- Switches the system output/input to the headset when the adapter is plugged in, restores the previous devices when unplugged
+- Launch at login, settings remembered, German and English
+- Rebuilds the audio path after sleep/wake
+- No network access, no telemetry
+
+**Not yet:** headset buttons and battery level. The adapter's HID protocol is undocumented; see [PROTOCOL.md](PROTOCOL.md).
+
+## Mic quality
+Measured with synthetic scenes (TTS voice + noise) through the real C chain. Voice − pause = audible SNR, higher is better:
+
+| Scene | Raw | Discord/Calls | Party Chat |
+|---|---:|---:|---:|
+| Fan noise | 21.4 dB | 39.8 dB | 49.7 dB |
+| Keyboard | 12.3 dB | 25.8 dB | 60.6 dB |
+| Quiet speaker | 26.8 dB (voice −37.9 dBFS) | 46.2 dB (voice −25 dBFS) | 54.7 dB |
+| Sibilants | 45.2 dB | 63.5 dB | 65.4 dB |
+| Background voices | 17.8 dB | 16.5 dB | 14.8 dB |
+
+Background voices are hard for any single-mic suppressor; the gate improves once it has heard your voice.
+Details: [docs/samples/REPORT.md](docs/samples/REPORT.md). Make your own A/B recording in Settings → Microphone.
+
+## Install
+Requirements: macOS 13 or later (Apple Silicon or Intel), Xcode command line tools.
+
+```bash
+git clone https://github.com/farazfarid/PulseForMac.git
+cd PulseForMac
+scripts/install.sh
+```
+
+The script builds everything, asks for your admin password to copy the driver to
+`/Library/Audio/Plug-Ins/HAL`, copies the app to `/Applications` and restarts `coreaudiod`
+(sound stops for about 2 seconds). Builds are ad-hoc signed.
+
+Uninstall: `scripts/uninstall.sh` (add `--purge` to delete settings).
+
+## Use
+1. Plug in the adapter and turn on the headset.
+2. Pulse for Mac sets "Pulse for Mac" as output and "Pulse for Mac Mic" as input (or click *Use as default*).
+3. In Discord, Zoom, OBS and so on, pick **Pulse for Mac Mic** as the microphone.
+4. Volume keys now control the headset.
+
+## Develop
+```bash
+scripts/build.sh     # build/Pulse for Mac.app (universal) + driver + pulsetool
+scripts/test.sh      # driver harness (loads the driver in-process) + DSP unit tests
+scripts/test.sh --installed   # adds a live loopback test against the installed driver
+build/bin/pulsetool process in.wav out.wav --preset calls   # run a WAV through the mic chain
+```
+
+| Path | What |
+|---|---|
+| `Driver/` | AudioServerPlugIn (C): 2 visible + 2 hidden loopback devices |
+| `Sources/CPulseDSP/` | real-time DSP and IOProcs (C) |
+| `Sources/CRNNoise/` | RNNoise (BSD-3) |
+| `Sources/PulseCore/` | CoreAudio helpers, aggregate bridges, device management, settings, HID |
+| `Sources/PulseForMac/` | SwiftUI/AppKit menu bar app |
+| `Sources/pulsetool/` | command line tool |
+
+How it works: the app builds two private aggregate devices. In each, the real adapter is the clock
+master and a hidden half of a virtual loopback pair is drift-corrected against it. A C IOProc moves the
+audio between them and runs the DSP. The adapter's output and input are separate CoreAudio devices,
+so there are two bridges; sidetone crosses between them through a lock-free ring.
+
+## Credits
+- Driver and bridge architecture based on [Eolyra](https://github.com/dinoblack/Eolyra) by dinoblack (MIT)
+- Noise suppression: [RNNoise](https://github.com/xiph/rnnoise) by Xiph.Org / Jean-Marc Valin (BSD-3-Clause)
+
+See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+## License
+MIT © 2026 Fabian Faraz Farid

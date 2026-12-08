@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key><string>en</string>
+	<key>CFBundleLocalizations</key><array><string>en</string><string>de</string></array>
+	<key>CFBundleDisplayName</key><string>Pulse for Mac</string>
+	<key>CFBundleName</key><string>Pulse for Mac</string>
+	<key>CFBundleExecutable</key><string>PulseForMac</string>
+	<key>CFBundleIdentifier</key><string>com.farazfarid.PulseForMac</string>
+	<key>CFBundleIconFile</key><string>AppIcon</string>
+	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+	<key>CFBundlePackageType</key><string>APPL</string>
+	<key>CFBundleShortVersionString</key><string>__VERSION__</string>
+	<key>CFBundleVersion</key><string>__BUILD__</string>
+	<key>LSMinimumSystemVersion</key><string>13.0</string>
+	<key>LSUIElement</key><true/>
+	<key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+	<key>NSMicrophoneUsageDescription</key><string>Pulse for Mac processes your headset microphone (noise suppression, levels, sidetone). Audio never leaves your Mac.</string>
+	<key>NSHumanReadableCopyright</key><string>© 2026 Fabian Faraz Farid. MIT License.</string>
+	<key>NSPrincipalClass</key><string>NSApplication</string>
+</dict>
+</plist>

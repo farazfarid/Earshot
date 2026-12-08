@@ -1,0 +1,63 @@
+# MEMORY – Pulse for Mac
+
+Stand: 2026-12-08 abends (Phase 1 fertig, Phase 2 gebaut + offline getestet, Treiber noch NICHT installiert). Neueste Einträge oben in jedem Abschnitt.
+
+## Phase 2 – Stand 2026-12-08
+- Gebaut: Treiber (universal, ad-hoc), App „Pulse for Mac.app“ (universal arm64+x86_64, macOS 13), pulsetool.
+  `scripts/build.sh` sauber ohne Warnungen. App startet, erkennt Adapter („adapter connected, driver missing“).
+- Tests: `scripts/test.sh` → Treiber-Harness alle OK (bitgenauer Loopback, Raten, kubische Lautstärke, Mute,
+  Persistenz) + 9 XCTests OK (WAV, Bypass transparent, Limiter, HPF, RNNoise −20 dB+, EQ-Kurven, Balance, Presets).
+- Live-Loopback (`pulsetool loopback`, `scripts/test.sh --installed`) erst nach Installation möglich (braucht
+  Founder-Passwort). Setzt Lautstärke/Mute der virtuellen Geräte kurz auf 1/aus und stellt sie danach wieder her.
+- Grenzen: Kopfhörer-Limiter −0,3 dBFS, Mic-Limiter −1 dBFS. Mic-Latenz Calls-Preset ≈ 31 ms (RNNoise 3×10 ms + Look-ahead).
+- Sample-Report (TTS „Anna“ + synthetisches Rauschen, `scripts/make-samples.py`, `docs/samples/REPORT.md`):
+  Voice−Pause-SNR roh → Calls → Party: Ventilator 21,4 → 39,8 → 49,7; Tastatur 12,3 → 25,8 → 60,6;
+  Leise 26,8 → 46,2 → 54,7 (Stimme −37,9 → −25 dBFS); Zischlaute 45,2 → 63,5 → 65,4;
+  Stimmengewirr 17,8 → 16,5 → 14,8 (Kaltstart: Gate kennt die eigene Stimme erst nach dem ersten Sprechen;
+  gelernter Pegel wird alle 15 s gespeichert und beim Start gesetzt).
+- WAVs liegen lokal in docs/samples, sind per .gitignore NICHT im Repo (macOS-TTS-Stimmen nicht weiterverteilen).
+- Snapshot-Modus: `"build/Pulse for Mac.app/Contents/MacOS/PulseForMac" --snapshot <dir>` → PNGs (docs/screenshots).
+
+## Phase 1 – Messung am echten Adapter (2026-12-08, macOS 27.2.1, Apple Silicon)
+Rohdaten: `docs/measurements/probe-2026-12-08.txt` (erzeugt mit `Tools/probe.swift`).
+
+- USB: VID 0x054C, PID 0x0ECC, bcdDevice 0x0206, USB 2.0 **Full Speed (12 Mbit/s)**, Klasse 0xEF/02/01 (IAD).
+  Seriennummer im UID enthalten (nicht ins Repo schreiben, in Rohdaten geschwärzt).
+- Interfaces:
+  - IF0 HID „SKY7635x HID Interface“ (2 Endpoints), Vendor-Usage-Pages 0xFF03/0x01 und 0xFF00/0x01,
+    Reports bis 271 Byte. Report-IDs: 0xF2/0xF3 (Input/Output/Feature: Feld 0x0A 4 bit 0..15, 0x0B 0..6,
+    0x14 12 Byte, 0x15 32 Byte bzw. 256 Byte) → sieht nach Nachrichten-Transport aus (Typ/Subtyp/Header/Payload).
+    0xF0 (Feature + Input: 1 Byte 0x50 + 12 Bit), 0xF1 (Feature 256 Byte). Treiber: AppleUserUSBHostHIDDevice.
+    Öffnen per IOHIDManager klappt ohne Rückfrage (kein Input-Monitoring-Dialog, Vendor-Page).
+  - IF1 Audio Control, IF2/IF3 Audio Streaming (usbaudiod).
+  - IF4/IF5 **CDC-ACM** „SKY76302 Bulk Control/Data Interface“ → versteckter serieller Port `cu.usbmodem*`
+    (vermutlich Firmware-Update/Steuerung). NICHT öffnen/beschreiben ohne Mitschnitt.
+- CoreAudio: **zwei getrennte Geräte**, gleiche ClockDomain, `RelatedDevices` verknüpft:
+  - Eingang „PlayStation Link Adapter“ (UID …:2): **1 Kanal, 16-bit Integer**, Raten 8000/11025/16000/22050/24000/32000/44100/**48000** (Standard 48000).
+    Latenz 74, Safety Offset 74 Frames. Terminal 'micr'. **Keine** Lautstärke-/Mute-Controls.
+  - Ausgang „PlayStation Link Adapter“ (UID …:3): **2 Kanäle, 16-bit Integer**, gleiche Raten, Standard 48000.
+    Latenz 50, Safety Offset 50. Terminal 'spkr'. **Keine** Lautstärke-/Mute-Controls (nur ein Boolean-Control
+    Klasse 'evis', Wert 0, privat/unbekannt) → darum gehen die Mac-Lautstärketasten am Adapter nicht.
+  - Buffer 15–4096 Frames. ModelUID „PlayStation Link Adapter:054C:0ECC“ (zur Erkennung nutzen).
+- Konsequenz für Eolyra-Problem: Mic läuft nativ mit **48 kHz** → kein Resampling nötig, wenn der virtuelle
+  Mic-Treiber ebenfalls 48 kHz fährt. Maximalrate 48 kHz (88,2/96 kHz gibt es am Adapter nicht).
+
+## Entscheidungen
+- Zwei Bridges (wie Eolyra), weil Ein- und Ausgang getrennte CoreAudio-Geräte sind: Ausgangs-Aggregate
+  (Adapter-Out = Clock + versteckter Bridge-In mit Drift-Compensation) und Mic-Aggregate (Adapter-In = Clock +
+  versteckter Mic-Bridge-Out). Sidetone über lock-freien SPSC-Ring zwischen den beiden IO-Threads.
+- Virtuelle Raten: Mic-Paar nur 48000 Hz (RNNoise braucht 48 kHz, Adapter kann 48 kHz nativ);
+  Ausgangs-Paar 44100/48000, App stellt den Adapter-Ausgang auf dieselbe Rate.
+- IOProcs komplett in C (CPulseDSP), Swift baut nur die Aggregates.
+- Rauschunterdrückung: RNNoise (xiph, BSD-3, Modell-Hash 0a8755f8…) als Binär-Blob (3,5 MB, ohne Debug-Floats).
+  Apple Voice Processing (AUVoiceProcessingIO) verworfen: braucht eigene Geräte-IO am Standardgerät, macht
+  Echo-Cancel/Ducking anderer Apps und lässt sich nicht in den Aggregate-IOProc einhängen.
+
+## Offen
+- Installation durch Founder (`scripts/install.sh`, Admin-Passwort, coreaudiod-Neustart) und danach:
+  `scripts/test.sh --installed`, Lautstärketasten, Discord-Test, echte A/B-Aufnahme mit dem Pulse Elite.
+- Name „Pulse“ ist ein Sony-Produktname → Markenrisiko für Repo/Landingpage/Product Hunt mit Founder klären.
+- Developer-ID-Signatur/Notarisierung: nur nach Rückfrage (aktuell ad-hoc).
+- Landingpage (`site/`) und Product Hunt: später.
+- HID-Tasten/Akku: Protokoll unbekannt (Phase 3, Mitschnitt auf dem ROG Ally). Passiver Mac-Mitschnitt:
+  `build/hid-capture-mac.txt`.
