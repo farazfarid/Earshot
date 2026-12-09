@@ -2,6 +2,21 @@
 
 Stand: 2026-12-08 abends (Phase 1 fertig, Phase 2 gebaut + offline getestet, Treiber noch NICHT installiert). Neueste Einträge oben in jedem Abschnitt.
 
+## 2026-12-09 – Phase 3 Vorbereitung (ROG Xbox Ally X)
+- Ally per Thunderbolt-Bridge: Mac 10.10.10.2, Ally 10.10.10.3, SSH `fabia@10.10.10.3` (Key, Admin, Firewallregel nur 10.10.10.0/24).
+- Windows 10.0.26300 (Insider). Sony „PS Link Driver“ 2.0.322 (eigener Kerneltreiber sony_pslink_drv, Dienst
+  sony_pslink_svc), PlayStation PC SDK Runtime 5.50. Headset Pulse Elite = 054C:0ECE hinter dem Adapter.
+- USBPcap 1.5.4 (Treiber läuft; silent-Install per winget installierte den Treiber NICHT, interaktiv nötig) + Wireshark 4.6.10.
+  Adapter = \\.\USBPcap3, Gerät 4. Mitschnitte nach C:\Users\fabia\earshot-cap\.
+- Achtung: USBPcapCMD per Stop-Process beenden kann gepufferte Pakete verlieren → besser tshark mit Autostop.
+- Offen: Mitschnitt Einschalten, Tasten, Windows-Lautstärke/Mute.
+
+## 0.1.3 – Screen-Sharing-Mute
+- Selbst-Stummschalten auf dem Work-MacBook kam von macOS `screensharingd` (Screen Sharing schaltet den Ausgang des
+  ferngesteuerten Macs stumm und erzwingt es binnen ~6 ms erneut). Treiber ignoriert seit Build 3 Mute-Anfragen dieses
+  Prozesses auf dem Ausgang (Name per proc_name/sysctl; Fallback: anderer Prozess muted < 150 ms nach Unmute).
+  Treiber loggt alle Änderungen: `log show --predicate 'subsystem == "com.farazfarid.earshot"'`. Founder: „klappt perfekt“.
+
 ## 2026-12-09 – Earshot 0.1.0
 - Umbenannt (Founder: „denk dir einen besseren Namen“): **Earshot**. Keine Mac-App dieses Namens gefunden; GitHub
   farazfarid/Earshot war frei. Geräte „Earshot“/„Earshot Mic“, UIDs com.farazfarid.earshot.*, Bundle com.farazfarid.Earshot,
