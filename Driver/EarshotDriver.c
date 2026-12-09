@@ -25,6 +25,7 @@
 #include <math.h>
 #include <os/log.h>
 #include <libproc.h>
+#include <sys/sysctl.h>
 
 #define LL_EXPORT __attribute__((visibility("default")))
 
@@ -544,8 +545,43 @@ static void RequestRate(Device *d, Float64 rate) {
         if (gDevices[i].pair == d->pair) gHost->RequestDeviceConfigurationChange(gHost, gDevices[i].id, (UInt64)rate, NULL);
 }
 
+// MARK: - Screen Sharing guard
+// macOS Screen Sharing (screensharingd) mutes the default output while a session runs and re-mutes within a
+// few ms whenever the user unmutes. The adapter has no mute control, so this only shows up with Earshot.
+// We ignore mute requests from that process on the output, so the headset keeps playing.
+
+static void ProcessName(pid_t pid, char *out, size_t size) {
+    strlcpy(out, "?", size);
+    if (pid <= 0) return;
+    if (proc_name(pid, out, (uint32_t)size) > 0) return;
+    struct kinfo_proc kp; size_t len = sizeof kp; int mib[4] = { CTL_KERN, KERN_PROC, KERN_PROC_PID, pid };
+    if (sysctl(mib, 4, &kp, &len, NULL, 0) == 0 && len > 0 && kp.kp_proc.p_comm[0]) strlcpy(out, kp.kp_proc.p_comm, size);
+    else strlcpy(out, "?", size);
+}
+
+static pid_t gIgnoredMutePid = 0;          // a process caught forcing mute right after the user unmuted
+static pid_t gLastUnmutePid = 0;
+static uint64_t gLastUnmuteTime = 0;
+
+static uint64_t NowNanos(void) {
+    static mach_timebase_info_data_t tb; if (!tb.denom) mach_timebase_info(&tb);
+    return mach_absolute_time() * tb.numer / tb.denom;
+}
+
+/// Called with gStateMutex held, for a mute request on the visible output.
+static bool ShouldIgnoreOutputMute(pid_t pid, bool mute, const char *who) {
+    if (!mute) { gLastUnmutePid = pid; gLastUnmuteTime = NowNanos(); return false; }
+    if (pid > 0 && pid == gIgnoredMutePid) return true;
+    if (strncmp(who, "screensharingd", 14) == 0) { gIgnoredMutePid = pid; return true; }
+    // Name not readable from the sandbox: a different process re-muting < 150 ms after an unmute is the same pattern.
+    if (pid > 0 && gLastUnmutePid > 0 && pid != gLastUnmutePid && NowNanos() - gLastUnmuteTime < 150000000ull) {
+        gIgnoredMutePid = pid; return true;
+    }
+    return false;
+}
+
 static OSStatus LL_SetPropertyData(AudioServerPlugInDriverRef self, AudioObjectID obj, pid_t pid, const AudioObjectPropertyAddress *a, UInt32 qSize, const void *q, UInt32 inSize, const void *in) {
-    (void)pid; (void)qSize; (void)q;
+    (void)qSize; (void)q;
     if (self != gDriver || !a || !in) return kAudioHardwareIllegalOperationError;
     Device *d;
     bool isVolume;
@@ -583,6 +619,7 @@ static OSStatus LL_SetPropertyData(AudioServerPlugInDriverRef self, AudioObjectI
     if ((d = DeviceByControl(obj, &isVolume))) {
         AudioObjectPropertyAddress changed[2];
         UInt32 n = 0;
+        char who[64]; ProcessName(pid, who, sizeof who);
         pthread_mutex_lock(&gStateMutex);
         if (isVolume && (a->mSelector == kAudioLevelControlPropertyScalarValue || a->mSelector == kAudioLevelControlPropertyDecibelValue)) {
             if (inSize < sizeof(Float32)) { pthread_mutex_unlock(&gStateMutex); return kAudioHardwareBadPropertySizeError; }
@@ -597,6 +634,12 @@ static OSStatus LL_SetPropertyData(AudioServerPlugInDriverRef self, AudioObjectI
         } else if (!isVolume && a->mSelector == kAudioBooleanControlPropertyValue) {
             if (inSize < sizeof(UInt32)) { pthread_mutex_unlock(&gStateMutex); return kAudioHardwareBadPropertySizeError; }
             bool m = *(const UInt32 *)in != 0;
+            if (!d->isInput && ShouldIgnoreOutputMute(pid, m, who)) {
+                pthread_mutex_unlock(&gStateMutex);
+                static os_log_t glog; if (!glog) glog = os_log_create("com.farazfarid.earshot", "controls");
+                os_log(glog, "%{public}s: ignored mute from pid %d (%{public}s, Screen Sharing guard)", d->name, (int)pid, who);
+                return 0;
+            }
             if (m != d->muted) {
                 d->muted = m;
                 changed[n++] = (AudioObjectPropertyAddress){ kAudioBooleanControlPropertyValue, kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyElementMain };
@@ -611,7 +654,6 @@ static OSStatus LL_SetPropertyData(AudioServerPlugInDriverRef self, AudioObjectI
         if (n) {
             // Diagnostics: who changed volume/mute (log show --predicate 'subsystem == "com.farazfarid.earshot"').
             static os_log_t log; if (!log) log = os_log_create("com.farazfarid.earshot", "controls");
-            char who[64] = "?"; if (pid > 0 && proc_name(pid, who, sizeof who) <= 0) strcpy(who, "?");
             os_log(log, "%{public}s %{public}s -> volume %.2f mute %d by pid %d (%{public}s)", d->name,
                    isVolume ? "volume" : "mute", logVol, logMute, (int)pid, who);
             SaveControls(d); gHost->PropertiesChanged(gHost, obj, n, changed);

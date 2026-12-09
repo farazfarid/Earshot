@@ -40,6 +40,10 @@ static OSStatus setProp(AudioObjectID o, AudioObjectPropertySelector sel, const 
     AudioObjectPropertyAddress a = { sel, kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyElementMain };
     return (*gDrv)->SetPropertyData(gDrv, o, 0, &a, 0, NULL, size, in);
 }
+static OSStatus setPropAs(pid_t pid, AudioObjectID o, AudioObjectPropertySelector sel, const void *in, UInt32 size) {
+    AudioObjectPropertyAddress a = { sel, kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyElementMain };
+    return (*gDrv)->SetPropertyData(gDrv, o, pid, &a, 0, NULL, size, in);
+}
 static UInt32 getSize(AudioObjectID o, AudioObjectPropertySelector sel, AudioObjectPropertyScope sc) {
     AudioObjectPropertyAddress a = { sel, sc, kAudioObjectPropertyElementMain };
     UInt32 s = 0; (*gDrv)->GetPropertyDataSize(gDrv, o, 0, &a, 0, NULL, &s); return s;
@@ -161,6 +165,24 @@ int main(int argc, char **argv) {
         err = loopback(pairs[p].w, pairs[p].r, pairs[p].ch, 0.0, &rms);
         CHECK(err < 1e-9 && rms == 0, "%s: mute gives digital silence", pairs[p].label);
         m = 0; setProp(pairs[p].mute, kAudioBooleanControlPropertyValue, &m, 4);
+    }
+    {   // Screen Sharing guard: another process re-muting right after an unmute is ignored, the user still can mute.
+        UInt32 m = 0, got = 1;
+        setPropAs(1111, outMute, kAudioBooleanControlPropertyValue, &m, 4);
+        m = 1; setPropAs(2222, outMute, kAudioBooleanControlPropertyValue, &m, 4);
+        getProp(outMute, kAudioBooleanControlPropertyValue, 0, &got, 4);
+        CHECK(got == 0, "output: instant re-mute by another process is ignored");
+        setPropAs(2222, outMute, kAudioBooleanControlPropertyValue, &m, 4);
+        getProp(outMute, kAudioBooleanControlPropertyValue, 0, &got, 4);
+        CHECK(got == 0, "output: that process stays ignored");
+        setPropAs(1111, outMute, kAudioBooleanControlPropertyValue, &m, 4);
+        getProp(outMute, kAudioBooleanControlPropertyValue, 0, &got, 4);
+        CHECK(got == 1, "output: the user can still mute");
+        m = 0; setPropAs(1111, outMute, kAudioBooleanControlPropertyValue, &m, 4);
+        m = 1; setPropAs(3333, micMute, kAudioBooleanControlPropertyValue, &m, 4);
+        getProp(micMute, kAudioBooleanControlPropertyValue, 0, &got, 4);
+        CHECK(got == 1, "mic mute is not affected by the guard");
+        m = 0; setProp(micMute, kAudioBooleanControlPropertyValue, &m, 4);
     }
     CHECK(CFDictionaryGetCount(gStorage) >= 4, "volume/mute persisted to host storage (%ld keys)", CFDictionaryGetCount(gStorage));
 

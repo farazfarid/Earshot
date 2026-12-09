@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 echo "==> driver harness"
-[[ -d build/drivers/Earshot.driver ]] || Driver/build-driver.sh
+Driver/build-driver.sh >/dev/null
 mkdir -p build
 clang -O1 -Wall -o build/driver-harness Driver/Tests/harness.c -framework CoreAudio -framework CoreFoundation
 build/driver-harness build/drivers/Earshot.driver
