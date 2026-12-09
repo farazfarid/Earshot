@@ -98,3 +98,5 @@ Rohdaten: `docs/measurements/probe-2026-12-08.txt` (erzeugt mit `Tools/probe.swi
 - Nächster Schritt: Adapter an den Mac, Kanal nur lesend öffnen (nur Ack-Bytes senden), dann in Earshot einbauen.
 - 2026-12-09 Mac-Test (Adapter B 054C:0FA3): Hello allein schaltet den Adapter in "Treiber-Modus" → kein Ton bis Abstecken.
   Earshot darf nie nur Hello senden. Rest des Treiber-Starts (PROTOCOL.md) nötig; Records enthalten die USB-Seriennummer rückwärts.
+- 2026-12-09 DURCHBRUCH: Mac spielt den kompletten Windows-Treiber nach (linkprobe mit STARTUP/CONNECT_A/CONNECT_B) → Ton läuft weiter,
+  Akku 71 %, Name, EQ gelesen. Offen: 4 "Host-Bytes" im Record (pro Adapter verschieden) – woher? Für andere Nutzer nötig.

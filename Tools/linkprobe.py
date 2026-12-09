@@ -34,7 +34,16 @@ t0 = time.time()
 def send(b, what):
     os.write(fd, b); print('%6.2f  -> %-10s %s' % (time.time() - t0, what, b.hex(' ')))
 
-send(HELLO, 'hello')
+if os.environ.get('STARTUP'):  # raw frames captured from the Windows driver, sent verbatim
+    for f in open(os.environ['STARTUP'], 'rb').read().split(b'\x00'):
+        if f: send(f + b'\x00', 'startup'); time.sleep(0.06)
+else:
+    send(HELLO, 'hello')
+def frames(path):
+    return [f + b'\x00' for f in open(path, 'rb').read().split(b'\x00') if f] if path else []
+CONNECT_A = frames(os.environ.get('CONNECT_A'))   # sent once on the first headset announcement (10 01)
+CONNECT_B = frames(os.environ.get('CONNECT_B'))   # sent once when the headset is connected (18 82 03)
+done_a = done_b = False
 buf, sent_reads, end = b'', False, t0 + secs
 while time.time() < end:
     if select.select([fd], [], [], 0.3)[0]:
@@ -46,6 +55,12 @@ while time.time() < end:
         print('%6.2f <-  %s' % (time.time() - t0, d.hex(' ')[:150]))
         if d[:1] == b'\x10' and len(d) > 1 and d[1] in ACK_STATUS: send(ACK_STATUS[d[1]], 'ack')
         elif d[:2] == b'\x20\x20': send(ACK_PROP, 'ack')
+        if d[:2] == b'\x10\x01' and CONNECT_A and not done_a:
+            done_a = True
+            for f in CONNECT_A: send(f, 'connectA'); time.sleep(0.05)
+        if d[:3] == b'\x18\x82\x03' and CONNECT_B and not done_b:
+            done_b = True; send(ACK_STATUS[0x03], 'ack')
+            for f in CONNECT_B: send(f, 'connectB'); time.sleep(0.05)
         if d[:1] == b'\x20' and d[4:5] == b'\x10' and d[5:6] == b'\xfe':
             print('        battery: %d %%' % d[7])
     if not sent_reads and time.time() - t0 > float(os.environ.get('READ_AT', 2)):

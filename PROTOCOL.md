@@ -71,6 +71,24 @@ Rest of the driver startup after hello (decoded, capture 05):
 *(guess: host or headset id)* and `4c 05` (Sony vendor id). `00 1a a1 00 00 6f` also uses serial bytes.
 Which of these turns audio back on is not known yet.
 
+### macOS test 2: full driver role works (2026-12-09)
+`STARTUP=… CONNECT_A=… CONNECT_B=… python3 Tools/linkprobe.py` replayed the Windows driver exactly
+(startup, then on the first `10 01` announcement the 4 accept messages, then on `18 82 03` the ack + 3 messages):
+
+- the headset connected through the Mac host, **audio kept playing**,
+- reads answered: battery `47` = 71 %, name "PULSE Elite", current EQ preset `03` (Audio Mode 1).
+
+Connect sequence (decoded), host → adapter:
+| When | Message |
+|---|---|
+| on `10 01 <headset>` | `20 00 00 00 52 0c f0 03 00 1a 02` · `00 02 00 1f <host record>` · `00 05 00 23 <headset addr 4> <host record>` · `00 06 <headset addr 4> 00` |
+| on `18 82 03 …` | ack `10 03 00` · `20 00 00 00 52 0c f0 03 00 1a 01` · `00 02 00 1f <host record>` · `00 10 <codec bytes from 18 82 03> ` |
+
+`<host record>` = adapter UUID (USB serial, byte-reversed, 16 bytes) + **4 host bytes** + `00 00 4c 05 …`.
+The 4 host bytes differ per adapter (A: `65 d1 ef 37`, B: `9f dd 17 d6`), are only ever sent by the host,
+and are not CRC32/MD5/SHA of the UUID. Open question: generated and stored by the Windows driver, or derived.
+The headset address (`e4 54 39 87`) comes from the `10 01` announcement; the codec bytes from `18 82 03`.
+
 ### Authentication (adapter B)
 When the PS Link app starts, it runs an exchange on adapter property `11 f0`: the host sends an EC P-256 public
 key (`30 43 04 41 04 …`) and a 30-byte value, the adapter answers with an X.509 certificate chain and ECDSA
