@@ -42,3 +42,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ## Eolyra
 
 MIT License, Copyright (c) 2026 dinoblack. Full text in LICENSE.
+
+## Geist (landing page font)
+
+site/assets/fonts/geist-*.woff2: Geist by Vercel, SIL Open Font License 1.1 (https://github.com/vercel/geist-font).

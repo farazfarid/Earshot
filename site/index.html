@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earshot – your PlayStation Link headset, at home on the Mac</title>
+<meta name="description" content="Free, open-source macOS app and driver for Pulse Elite and Pulse Explore on the PlayStation Link adapter: volume keys, noise-suppressed mic, EQ, sidetone and menu bar insights.">
+<meta property="og:title" content="Earshot for Mac">
+<meta property="og:description" content="Volume keys, a clean mic, EQ and sidetone for PlayStation Link headsets on macOS. Free and open source.">
+<meta property="og:image" content="https://earshot.farazfarid.com/assets/img/og.jpg">
+<meta property="og:url" content="https://earshot.farazfarid.com/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#05070f">
+<link rel="icon" href="assets/img/icon.png">
+<link rel="preload" href="assets/fonts/geist-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<canvas id="waves" aria-hidden="true"></canvas>
+<div class="glow" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="brand" href="#top"><img src="assets/img/icon.png" alt="" width="28" height="28"> Earshot</a>
+  <nav>
+    <a href="#mic" data-i18n="nav.mic">Microphone</a>
+    <a href="#headphones" data-i18n="nav.headphones">Headphones</a>
+    <a href="#menubar" data-i18n="nav.menubar">Menu bar</a>
+    <a href="#install" data-i18n="nav.install">Install</a>
+    <button class="lang" id="lang" aria-label="Sprache wechseln / switch language">DE</button>
+    <a class="btn small" href="https://github.com/farazfarid/Earshot" rel="noopener">GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-copy reveal">
+      <p class="eyebrow"><span class="dot"></span> <span data-i18n="hero.eyebrow">Free · Open source · Notarized by Apple</span></p>
+      <h1 data-i18n-html="hero.title">Your PlayStation Link headset.<br><span class="grad">Finally at home on the Mac.</span></h1>
+      <p class="lead" data-i18n="hero.lead">Earshot makes the Pulse Elite and Pulse Explore feel native on macOS: volume keys that work, a microphone with real-time noise suppression, a 10-band EQ, sidetone and a menu bar full of quick settings.</p>
+      <div class="cta">
+        <a class="btn primary" id="download" href="https://github.com/farazfarid/Earshot/releases/latest/download/Earshot.dmg">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-1.9-1.5-.2-3 .9-3.8.9-.8 0-2-.9-3.3-.9-1.7 0-3.3 1-4.2 2.5-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.3.8c1.4 0 2.2-1.2 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.8-1-2.8-4.3zM14 5.2c.7-.8 1.2-2 1-3.2-1 .1-2.2.7-2.9 1.5-.7.7-1.2 1.9-1.1 3.1 1.2.1 2.3-.6 3-1.4z"/></svg>
+          <span data-i18n="cta.download">Download for macOS</span>
+        </a>
+        <a class="btn ghost" href="https://github.com/farazfarid/Earshot" rel="noopener" data-i18n="cta.source">View the source</a>
+      </div>
+      <p class="fine" data-i18n="hero.fine">macOS 13 or later · Apple Silicon and Intel · No account, no tracking</p>
+    </div>
+
+    <div class="hero-art reveal" aria-hidden="true">
+      <div class="rings"><span></span><span></span><span></span><span></span></div>
+      <svg class="phones" viewBox="0 0 240 220">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fd4ff"/><stop offset="1" stop-color="#8b7bff"/></linearGradient>
+        </defs>
+        <path class="band" d="M40 140 C40 60 80 22 120 22 C160 22 200 60 200 140" fill="none" stroke="url(#g1)" stroke-width="14" stroke-linecap="round"/>
+        <rect class="cup l" x="22" y="120" width="44" height="78" rx="20" fill="#0c1226" stroke="url(#g1)" stroke-width="6"/>
+        <rect class="cup r" x="174" y="120" width="44" height="78" rx="20" fill="#0c1226" stroke="url(#g1)" stroke-width="6"/>
+        <path class="boom" d="M44 190 C44 214 70 214 92 206" fill="none" stroke="#7fd4ff" stroke-width="4" stroke-linecap="round"/>
+        <circle class="mic-tip" cx="96" cy="204" r="6" fill="#7fd4ff"/>
+      </svg>
+      <div class="notes"><i>♪</i><i>♫</i><i>♪</i><i>♬</i><i>♫</i><i>♪</i></div>
+      <div class="hero-eq"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+    </div>
+  </section>
+
+  <!-- PROBLEM -->
+  <section class="problem">
+    <div class="grid3">
+      <article class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg></div><h3 data-i18n="p1.t">Volume keys did nothing</h3><p data-i18n="p1.d">The adapter shows up without volume or mute controls. Earshot adds them, so the keys, Control Center and System Settings all work.</p></article>
+      <article class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/></svg></div><h3 data-i18n="p2.t">The mic was raw and noisy</h3><p data-i18n="p2.d">Fans, keyboards and rooms went straight to Discord. Now a real-time chain cleans your voice before anyone hears it.</p></article>
+      <article class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-6 0"/><path d="M10 9a2 2 0 0 1 4 0"/></svg></div><h3 data-i18n="p3.t">You couldn't hear yourself</h3><p data-i18n="p3.d">Sidetone brings your own voice back into the headset, so you stop shouting on calls.</p></article>
+    </div>
+  </section>
+
+  <!-- MIC -->
+  <section id="mic" class="split">
+    <div class="copy reveal">
+      <p class="kicker" data-i18n="mic.k">Microphone</p>
+      <h2 data-i18n="mic.t">Sound like you're in a studio. Even with the fan on.</h2>
+      <p data-i18n="mic.d">Every word runs through eight stages in real time, in about 30 ms. Each one can be switched off, compared A/B and watched on live meters.</p>
+      <ol class="chain">
+        <li data-i18n="chain.1">High-pass</li><li data-i18n="chain.2">Noise suppression</li><li data-i18n="chain.3">Gate</li><li data-i18n="chain.4">Auto level</li>
+        <li data-i18n="chain.5">Compressor</li><li data-i18n="chain.6">De-esser</li><li data-i18n="chain.7">Voice EQ</li><li data-i18n="chain.8">Limiter</li>
+      </ol>
+      <p class="fine" data-i18n="mic.presets">Presets: Party Chat · Discord / Calls · Neutral · Streaming</p>
+    </div>
+    <div class="viz reveal" aria-hidden="true">
+      <div class="mic-orb"><span></span><span></span><span></span>
+        <svg viewBox="0 0 24 24" width="54" height="54"><path fill="#fff" d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15zm6-3.5a6 6 0 0 1-12 0H4.5a7.5 7.5 0 0 0 6.75 7.46V21h1.5v-2.04a7.5 7.5 0 0 0 6.75-7.46z"/></svg>
+      </div>
+      <div class="ab">
+        <div><span class="tag" data-i18n="ab.before">Before</span><canvas class="wave" data-noise="1"></canvas></div>
+        <div><span class="tag good" data-i18n="ab.after">After</span><canvas class="wave" data-noise="0"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NUMBERS -->
+  <section class="numbers reveal">
+    <h2 data-i18n="num.t">Measured, not promised</h2>
+    <p class="sub" data-i18n="num.d">Distance between voice and background (higher is better), raw vs. the Party Chat preset, in test scenes.</p>
+    <div class="bars">
+      <div class="bar" data-a="21.4" data-b="49.7"><span data-i18n="num.fan">Fan</span><i class="a"></i><i class="b"></i></div>
+      <div class="bar" data-a="12.3" data-b="60.6"><span data-i18n="num.keys">Keyboard</span><i class="a"></i><i class="b"></i></div>
+      <div class="bar" data-a="26.8" data-b="54.7"><span data-i18n="num.quiet">Quiet speaker</span><i class="a"></i><i class="b"></i></div>
+      <div class="bar" data-a="45.2" data-b="65.4"><span data-i18n="num.ess">Sibilants</span><i class="a"></i><i class="b"></i></div>
+    </div>
+    <p class="legend"><i class="a"></i> <span data-i18n="num.raw">Raw</span> <i class="b"></i> Earshot</p>
+  </section>
+
+  <!-- HEADPHONES -->
+  <section id="headphones" class="split rev">
+    <div class="copy reveal">
+      <p class="kicker" data-i18n="hp.k">Headphones</p>
+      <h2 data-i18n="hp.t">Tune what you hear.</h2>
+      <p data-i18n="hp.d">A 10-band EQ with presets for footsteps, music, movies and late nights. Crossfeed for less fatigue, balance, mono and a look-ahead limiter that protects your ears from sudden peaks.</p>
+      <ul class="ticks">
+        <li data-i18n="hp.1">Presets: Flat, Bass Boost, FPS, Music, Movies, Voice, Treble, Night</li>
+        <li data-i18n="hp.2">Switches to the headset when you plug in the adapter, and back when you unplug it</li>
+        <li data-i18n="hp.3">44.1 and 48 kHz without resampling</li>
+      </ul>
+    </div>
+    <div class="viz reveal" aria-hidden="true">
+      <div class="eq" id="eq"></div>
+      <img class="shot" src="assets/img/settings-headphones.png" alt="Earshot EQ settings" loading="lazy" width="760" height="760">
+    </div>
+  </section>
+
+  <!-- MENU BAR -->
+  <section id="menubar" class="menubar">
+    <div class="copy center reveal">
+      <p class="kicker" data-i18n="mb.k">Menu bar</p>
+      <h2 data-i18n="mb.t">Everything one click away.</h2>
+      <p data-i18n="mb.d">Quick settings for mute, noise suppression, sidetone and EQ. Insights show how long you listened and talked, how loud it was and how much noise Earshot removed. ⌥⌘M mutes your mic in every app.</p>
+    </div>
+    <div class="desk reveal">
+      <div class="menubar-strip"><span></span><b>⌥⌘M</b><img src="assets/img/icon.png" alt="" width="18" height="18"><em>9:41</em></div>
+      <div class="pops">
+        <img src="assets/img/popover.png" alt="Earshot quick settings in the menu bar" loading="lazy" width="340" height="386">
+        <img src="assets/img/popover-insights.png" alt="Earshot insights: listening time, noise removed, 7-day chart" loading="lazy" width="340" height="468">
+      </div>
+      <p class="fine center" data-i18n="mb.note">Insights stay on your Mac. Screenshot with example data.</p>
+    </div>
+  </section>
+
+  <!-- INSTALL -->
+  <section id="install" class="install">
+    <h2 class="reveal" data-i18n="in.t">Up and running in a minute.</h2>
+    <div class="grid3">
+      <div class="step reveal"><b>1</b><h3 data-i18n="in.1t">Download</h3><p data-i18n="in.1d">Open the DMG and drag Earshot into Applications.</p></div>
+      <div class="step reveal"><b>2</b><h3 data-i18n="in.2t">Install the driver</h3><p data-i18n="in.2d">Click “Install driver” in the menu bar and enter your Mac password. Sound pauses for two seconds.</p></div>
+      <div class="step reveal"><b>3</b><h3 data-i18n="in.3t">Plug in & talk</h3><p data-i18n="in.3d">Earshot switches to the headset. In Discord, Zoom or OBS pick “Earshot Mic”.</p></div>
+    </div>
+    <div class="cta center reveal">
+      <a class="btn primary" href="https://github.com/farazfarid/Earshot/releases/latest/download/Earshot.dmg" data-i18n="cta.download">Download for macOS</a>
+    </div>
+  </section>
+
+  <!-- OPEN SOURCE / FAQ -->
+  <section class="faq">
+    <div class="copy reveal">
+      <p class="kicker" data-i18n="os.k">Open source</p>
+      <h2 data-i18n="os.t">Free, MIT licensed, no tracking.</h2>
+      <p data-i18n-html="os.d">The app has no network access at all. Read every line on <a href="https://github.com/farazfarid/Earshot">GitHub</a>. Built on the driver architecture of <a href="https://github.com/dinoblack/Eolyra">Eolyra</a> (MIT) and <a href="https://github.com/xiph/rnnoise">RNNoise</a> (BSD-3).</p>
+    </div>
+    <div class="qa reveal">
+      <details><summary data-i18n="q1">Which headsets work?</summary><p data-i18n="a1">Pulse Elite and Pulse Explore through the PlayStation Link USB adapter. Bluetooth connections don't need Earshot.</p></details>
+      <details><summary data-i18n="q2">Do the headset buttons and battery level show up?</summary><p data-i18n="a2">Not yet. The adapter's control protocol is undocumented; work on it is in progress in the open.</p></details>
+      <details><summary data-i18n="q3">How do I remove it?</summary><p data-i18n="a3">Settings → General → Remove driver, then drag the app to the Trash.</p></details>
+      <details><summary data-i18n="q4">Is it made by Sony?</summary><p data-i18n="a4">No. Earshot is an independent project and not affiliated with Sony Interactive Entertainment.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p data-i18n="foot.disclaimer">Earshot is not affiliated with, endorsed or sponsored by Sony Interactive Entertainment. PlayStation, PlayStation Link, Pulse Elite and Pulse Explore are trademarks of their respective owners.</p>
+  <p><a href="https://farazfarid.com">Fabian Faraz Farid</a> · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a> · <a href="https://github.com/farazfarid/Earshot">GitHub</a></p>
+</footer>
+
+<script src="assets/main.js" defer></script>
+</body>
+</html>

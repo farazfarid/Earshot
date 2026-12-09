@@ -126,13 +126,20 @@ extension AppDelegate {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         func render<V: View>(_ view: V, _ size: NSSize, _ name: String) {
             let host = NSHostingView(rootView: view.environmentObject(controller).environmentObject(hid).environmentObject(SettingsNavigation.shared).environmentObject(insights))
+            var size = size
+            let fit = host.fittingSize
+            if fit.height > 10 && fit.height < size.height && size.width < 500 { size = NSSize(width: max(fit.width, 340), height: fit.height) }
             let w = NSWindow(contentRect: NSRect(origin: NSPoint(x: -20000, y: -20000), size: size), styleMask: [.borderless], backing: .buffered, defer: false)
             w.contentView = host
             w.orderFrontRegardless()
             host.layoutSubtreeIfNeeded()
             RunLoop.main.run(until: Date().addingTimeInterval(0.4))
-            if let rep = host.bitmapImageRepForCachingDisplay(in: host.bounds) {
-                host.cacheDisplay(in: host.bounds, to: rep)
+            let b = host.bounds, scale: CGFloat = 2
+            if let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(b.width * scale), pixelsHigh: Int(b.height * scale),
+                                          bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+                                          colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) {
+                rep.size = b.size
+                host.cacheDisplay(in: b, to: rep)
                 try? rep.representation(using: .png, properties: [:])?.write(to: dir.appendingPathComponent(name + ".png"))
             }
             w.orderOut(nil)

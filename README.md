@@ -1,27 +1,35 @@
-<p align="center"><img src="docs/screenshots/settings-headphones.png" width="600" alt="Pulse for Mac settings: 10-band EQ"></p>
 
-# Pulse for Mac
+<p align="center"><img src="site/assets/img/icon.png" width="96" alt=""></p>
+
+# Earshot
+
+<p align="center">
+  <img src="docs/screenshots/popover.png" width="320" alt="Earshot quick settings in the menu bar">
+  <img src="docs/screenshots/popover-insights.png" width="320" alt="Earshot insights">
+</p>
+
+**[Download the notarized DMG](https://github.com/farazfarid/Earshot/releases/latest/download/Earshot.dmg)** · [earshot.farazfarid.com](https://earshot.farazfarid.com)
 
 A native macOS menu bar app and audio driver for **PlayStation Link wireless headsets** (Pulse Elite,
 Pulse Explore) on the PlayStation Link USB adapter. Volume keys work, the mic gets a real-time
 processing chain with noise suppression, and you can hear yourself (sidetone).
 
-> **Not affiliated with Sony.** Pulse for Mac is an independent open-source project. It is not made,
+> **Not affiliated with Sony.** Earshot is an independent open-source project. It is not made,
 > endorsed or sponsored by Sony Interactive Entertainment. PlayStation and Pulse are trademarks of their owners.
 > *(Deutsch: [README.de.md](README.de.md) – nicht mit Sony verbunden.)*
 
 ## Why
 On a Mac the adapter shows up as two plain USB audio devices with **no volume or mute controls**: the
-volume keys do nothing, the mic is raw and noisy, and there is no sidetone. Pulse for Mac puts two virtual
+volume keys do nothing, the mic is raw and noisy, and there is no sidetone. Earshot puts two virtual
 devices in front of the adapter and does the work in software.
 
 ## Features
 **Headphones**
-- System volume, volume keys and mute (virtual device "Pulse for Mac", cubic volume curve)
+- System volume, volume keys and mute (virtual device "Earshot", cubic volume curve)
 - 10-band EQ with presets (Flat, Bass Boost, FPS, Music, Movies, Voice clarity, Treble, Night) and a live curve
 - Crossfeed, balance, mono, look-ahead limiter (−0.3 dBFS)
 
-**Microphone** (virtual device "Pulse for Mac Mic", 48 kHz, no resampling)
+**Microphone** (virtual device "Earshot Mic", 48 kHz, no resampling)
 - High-pass → RNNoise noise suppression → gate/expander → auto level (AGC) → compressor → de-esser → voice EQ → limiter
 - Presets: Party Chat, Discord/Calls, Neutral, Streaming. Every stage can be switched off.
 - Own-voice tracking so the gate and AGC ignore people talking in the background
@@ -29,6 +37,11 @@ devices in front of the adapter and does the work in software.
 - Real-time safe: no allocation, no locks, no Swift in the audio thread; parameters via seqlock
 
 **Sidetone** – hear your own voice, direct (lowest delay) or processed, adjustable level
+
+**Menu bar**
+- Quick settings: mic mute, noise suppression, sidetone, EQ; live mic level
+- Insights: listening time, average and loud level, talk time, noise removed, your voice level, 7-day chart (stored only on your Mac)
+- Right-click menu with presets; ⌥⌘M mutes the mic in every app
 
 **Mac integration**
 - Switches the system output/input to the headset when the adapter is plugged in, restores the previous devices when unplugged
@@ -53,42 +66,37 @@ Background voices are hard for any single-mic suppressor; the gate improves once
 Details: [docs/samples/REPORT.md](docs/samples/REPORT.md). Make your own A/B recording in Settings → Microphone.
 
 ## Install
-Requirements: macOS 13 or later (Apple Silicon or Intel), Xcode command line tools.
+1. Download [Earshot.dmg](https://github.com/farazfarid/Earshot/releases/latest/download/Earshot.dmg) (notarized by Apple), drag Earshot into Applications and open it.
+2. Click **Install driver** in the menu bar and enter your Mac password in the macOS dialog. The audio service restarts (sound stops for about 2 seconds).
 
-```bash
-git clone https://github.com/farazfarid/PulseForMac.git
-cd PulseForMac
-scripts/install.sh
-```
+Requirements: macOS 13 or later, Apple Silicon or Intel, admin rights for the driver.
+Remove: Settings → General → Remove driver, then drag the app to the Trash.
 
-The script builds everything, asks for your admin password to copy the driver to
-`/Library/Audio/Plug-Ins/HAL`, copies the app to `/Applications` and restarts `coreaudiod`
-(sound stops for about 2 seconds). Builds are ad-hoc signed.
-
-Uninstall: `scripts/uninstall.sh` (add `--purge` to delete settings).
+From source: `scripts/install.sh` builds everything and installs driver + app (ad-hoc signed).
 
 ## Use
 1. Plug in the adapter and turn on the headset.
-2. Pulse for Mac sets "Pulse for Mac" as output and "Pulse for Mac Mic" as input (or click *Use as default*).
-3. In Discord, Zoom, OBS and so on, pick **Pulse for Mac Mic** as the microphone.
+2. Earshot sets "Earshot" as output and "Earshot Mic" as input (or click *Use as default*).
+3. In Discord, Zoom, OBS and so on, pick **Earshot Mic** as the microphone.
 4. Volume keys now control the headset.
 
 ## Develop
 ```bash
-scripts/build.sh     # build/Pulse for Mac.app (universal) + driver + pulsetool
+scripts/build.sh     # build/Earshot.app (universal) + driver + eartool
+scripts/release.sh   # Developer ID signing, DMG, notarization (maintainer)
 scripts/test.sh      # driver harness (loads the driver in-process) + DSP unit tests
 scripts/test.sh --installed   # adds a live loopback test against the installed driver
-build/bin/pulsetool process in.wav out.wav --preset calls   # run a WAV through the mic chain
+build/bin/eartool process in.wav out.wav --preset calls   # run a WAV through the mic chain
 ```
 
 | Path | What |
 |---|---|
 | `Driver/` | AudioServerPlugIn (C): 2 visible + 2 hidden loopback devices |
-| `Sources/CPulseDSP/` | real-time DSP and IOProcs (C) |
+| `Sources/CEarshotDSP/` | real-time DSP and IOProcs (C) |
 | `Sources/CRNNoise/` | RNNoise (BSD-3) |
-| `Sources/PulseCore/` | CoreAudio helpers, aggregate bridges, device management, settings, HID |
-| `Sources/PulseForMac/` | SwiftUI/AppKit menu bar app |
-| `Sources/pulsetool/` | command line tool |
+| `Sources/EarshotCore/` | CoreAudio helpers, aggregate bridges, device management, settings, HID |
+| `Sources/Earshot/` | SwiftUI/AppKit menu bar app |
+| `Sources/eartool/` | command line tool |
 
 How it works: the app builds two private aggregate devices. In each, the real adapter is the clock
 master and a hidden half of a virtual loopback pair is drift-corrected against it. A C IOProc moves the

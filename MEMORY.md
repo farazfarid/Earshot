@@ -1,6 +1,18 @@
-# MEMORY – Pulse for Mac
+# MEMORY – Earshot (früher Pulse for Mac)
 
 Stand: 2026-12-08 abends (Phase 1 fertig, Phase 2 gebaut + offline getestet, Treiber noch NICHT installiert). Neueste Einträge oben in jedem Abschnitt.
+
+## 2026-12-09 – Earshot 0.1.0
+- Umbenannt (Founder: „denk dir einen besseren Namen“): **Earshot**. Keine Mac-App dieses Namens gefunden; GitHub
+  farazfarid/Earshot war frei. Geräte „Earshot“/„Earshot Mic“, UIDs com.farazfarid.earshot.*, Bundle com.farazfarid.Earshot,
+  Treiber Earshot.driver (neue Factory-UUID 18241E75-…), Module EarshotCore/CEarshotDSP (Präfix es_), CLI eartool.
+- Menüleiste: Kacheln (Mic stumm, Rauschen, Mithören, EQ), Mini-Pegel, Insights (Hörzeit, Ø Pegel, Laut-Anteil >−12 dBFS,
+  Sprechzeit, Rauschen entfernt in Pausen, Stimmpegel, 7-Tage-Chart) aus kumulativen Zählern im C-DSP, pro Tag in
+  UserDefaults („insights“, 30 Tage). Rechtsklick-Menü, globaler Hotkey ⌥⌘M (Carbon, keine Berechtigung).
+- Treiber-Installation aus der App (NSAppleScript „with administrator privileges“, Passwort tippt der Nutzer im macOS-Dialog).
+- Notarisierte DMG: build/Earshot-0.1.0.dmg, Apple-Status Accepted, gestapelt. Auf diesem Mac ist Gatekeeper aus
+  (spctl „security disabled“) → echter Gatekeeper-Test auf dem Work-MacBook des Founders.
+- Landingpage `site/` lokal fertig (EN/DE, Animationen, Impressum/Datenschutz); Deploy erst nach Founder-Test.
 
 ## Phase 2 – Stand 2026-12-08
 - Gebaut: Treiber (universal, ad-hoc), App „Pulse for Mac.app“ (universal arm64+x86_64, macOS 13), pulsetool.

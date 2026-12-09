@@ -21,8 +21,8 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ---------------------------------------------------------------------------
-Portions of Driver/PulseDriver.c, Sources/PulseCore/AudioHW.swift and
-Sources/PulseCore/Bridge.swift are derived from Eolyra
+Portions of Driver/EarshotDriver.c, Sources/EarshotCore/AudioHW.swift and
+Sources/EarshotCore/Bridge.swift are derived from Eolyra
 (https://github.com/dinoblack/Eolyra, commit 10dd191):
 
 MIT License
