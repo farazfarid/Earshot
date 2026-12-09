@@ -23,6 +23,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <os/log.h>
+#include <libproc.h>
 
 #define LL_EXPORT __attribute__((visibility("default")))
 
@@ -604,8 +606,16 @@ static OSStatus LL_SetPropertyData(AudioServerPlugInDriverRef self, AudioObjectI
             return kAudioHardwareUnknownPropertyError;
         }
         UpdateGain(d);
+        Float32 logVol = d->volume; bool logMute = d->muted;
         pthread_mutex_unlock(&gStateMutex);
-        if (n) { SaveControls(d); gHost->PropertiesChanged(gHost, obj, n, changed); }
+        if (n) {
+            // Diagnostics: who changed volume/mute (log show --predicate 'subsystem == "com.farazfarid.earshot"').
+            static os_log_t log; if (!log) log = os_log_create("com.farazfarid.earshot", "controls");
+            char who[64] = "?"; if (pid > 0 && proc_name(pid, who, sizeof who) <= 0) strcpy(who, "?");
+            os_log(log, "%{public}s %{public}s -> volume %.2f mute %d by pid %d (%{public}s)", d->name,
+                   isVolume ? "volume" : "mute", logVol, logMute, (int)pid, who);
+            SaveControls(d); gHost->PropertiesChanged(gHost, obj, n, changed);
+        }
         return 0;
     }
     return kAudioHardwareBadObjectError;
