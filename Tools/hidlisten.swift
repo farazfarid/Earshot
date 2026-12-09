@@ -1,4 +1,4 @@
-// Pulse for Mac – passiver HID-Mitschnitt (nur Input-Reports lesen, nichts senden).
+// Earshot – passiver HID-Mitschnitt (nur Input-Reports lesen, nichts senden).
 // Loggt zusätzlich Lautstärke/Mute-Änderungen der CoreAudio-Geräte des Adapters.
 import CoreAudio
 import Foundation

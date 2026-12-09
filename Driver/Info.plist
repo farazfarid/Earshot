@@ -3,22 +3,22 @@
 <plist version="1.0">
 <dict>
 	<key>CFBundleDevelopmentRegion</key><string>en</string>
-	<key>CFBundleExecutable</key><string>PulseForMac</string>
-	<key>CFBundleIdentifier</key><string>com.farazfarid.pulseformac.driver</string>
+	<key>CFBundleExecutable</key><string>Earshot</string>
+	<key>CFBundleIdentifier</key><string>com.farazfarid.earshot.driver</string>
 	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
-	<key>CFBundleName</key><string>PulseForMac</string>
+	<key>CFBundleName</key><string>Earshot</string>
 	<key>CFBundlePackageType</key><string>BNDL</string>
 	<key>CFBundleShortVersionString</key><string>1.0.0</string>
 	<key>CFBundleVersion</key><string>1</string>
 	<key>LSMinimumSystemVersion</key><string>13.0</string>
 	<key>CFPlugInFactories</key>
 	<dict>
-		<key>0852CB0A-BB49-44D8-810A-1804078BAFCA</key><string>PulseForMac_Create</string>
+		<key>18241E75-CBC0-4124-9E05-A5223C5A10D8</key><string>Earshot_Create</string>
 	</dict>
 	<key>CFPlugInTypes</key>
 	<dict>
 		<key>443ABAB8-E7B3-491A-B985-BEB9187030DB</key>
-		<array><string>0852CB0A-BB49-44D8-810A-1804078BAFCA</string></array>
+		<array><string>18241E75-CBC0-4124-9E05-A5223C5A10D8</string></array>
 	</dict>
 </dict>
 </plist>

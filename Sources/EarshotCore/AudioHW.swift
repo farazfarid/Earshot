@@ -145,7 +145,7 @@ public enum AudioHW {
     }
 }
 
-// MARK: - Pulse for Mac additions
+// MARK: - Earshot additions
 
 public extension AudioHW {
     static func modelUID(_ dev: AudioDeviceID) -> String? { string(dev, kAudioDevicePropertyModelUID) }

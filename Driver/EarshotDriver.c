@@ -1,16 +1,16 @@
-// Pulse for Mac audio driver (AudioServerPlugIn).
+// Earshot audio driver (AudioServerPlugIn).
 //
 // Based on the Eolyra driver by dinoblack (MIT, https://github.com/dinoblack/Eolyra).
-// Changes for Pulse for Mac: names/UIDs, per-pair sample-rate lists matched to the
+// Changes for Earshot: names/UIDs, per-pair sample-rate lists matched to the
 // PlayStation Link adapter (max 48 kHz; mic pair fixed at 48 kHz so the mic path never resamples),
 // English comments, symbol names.
 //
 // Publishes two loopback pairs, each with a shared ring buffer and clock:
 //
-//   headphone pair: "Pulse for Mac" (visible output, volume/mute) -> "Pulse for Mac Bridge Out" (hidden input)
-//   mic pair:       "Pulse for Mac Mic Bridge" (hidden output)    -> "Pulse for Mac Mic" (visible input, volume/mute)
+//   headphone pair: "Earshot" (visible output, volume/mute) -> "Earshot Bridge Out" (hidden input)
+//   mic pair:       "Earshot Mic Bridge" (hidden output)    -> "Earshot Mic" (visible input, volume/mute)
 //
-// Apps play to "Pulse for Mac" and record from "Pulse for Mac Mic"; the Pulse for Mac app reads/writes
+// Apps play to "Earshot" and record from "Earshot Mic"; the Earshot app reads/writes
 // the hidden sides and bridges them to the real USB adapter.
 //
 // SPDX-License-Identifier: MIT
@@ -26,8 +26,8 @@
 
 #define LL_EXPORT __attribute__((visibility("default")))
 
-#define kManufacturer       "Pulse for Mac"
-#define kModelUID           "com.farazfarid.pulseformac.model"
+#define kManufacturer       "Earshot"
+#define kModelUID           "com.farazfarid.earshot.model"
 #define kRingFrames         32768
 #define kZeroTimeStampFrames 16384
 #define kMinDecibels        (-96.0f)
@@ -80,13 +80,13 @@ static Pair gPairs[2] = {
 };
 
 static Device gDevices[4] = {
-    { kID_OutDevice, kID_OutStream, kID_OutVolume, kID_OutMute, "com.farazfarid.pulseformac.output", "Pulse for Mac",
+    { kID_OutDevice, kID_OutStream, kID_OutVolume, kID_OutMute, "com.farazfarid.earshot.output", "Earshot",
       false, false, 0, true, true, kAudioStreamTerminalTypeHeadphones, 0, true, 1, false, 1 },
-    { kID_OutBridge, kID_OutBridgeStream, 0, 0, "com.farazfarid.pulseformac.output.bridge", "Pulse for Mac Bridge Out",
+    { kID_OutBridge, kID_OutBridgeStream, 0, 0, "com.farazfarid.earshot.output.bridge", "Earshot Bridge Out",
       true, true, 0, false, false, kAudioStreamTerminalTypeLine, 0, true, 1, false, 1 },
-    { kID_MicBridge, kID_MicBridgeStream, 0, 0, "com.farazfarid.pulseformac.mic.bridge", "Pulse for Mac Mic Bridge",
+    { kID_MicBridge, kID_MicBridgeStream, 0, 0, "com.farazfarid.earshot.mic.bridge", "Earshot Mic Bridge",
       true, false, 1, false, false, kAudioStreamTerminalTypeLine, 0, true, 1, false, 1 },
-    { kID_MicDevice, kID_MicStream, kID_MicVolume, kID_MicMute, "com.farazfarid.pulseformac.mic", "Pulse for Mac Mic",
+    { kID_MicDevice, kID_MicStream, kID_MicVolume, kID_MicMute, "com.farazfarid.earshot.mic", "Earshot Mic",
       false, true, 1, true, false, kAudioStreamTerminalTypeMicrophone, 0, true, 1, false, 1 },
 };
 #define kDeviceCount 4
@@ -412,7 +412,7 @@ static AudioServerPlugInDriverInterface gInterface = {
 static AudioServerPlugInDriverInterface *gInterfacePtr = &gInterface;
 static AudioServerPlugInDriverRef gDriver = &gInterfacePtr;
 
-LL_EXPORT void *PulseForMac_Create(CFAllocatorRef allocator, CFUUIDRef requestedType) {
+LL_EXPORT void *Earshot_Create(CFAllocatorRef allocator, CFUUIDRef requestedType) {
     (void)allocator;
     return CFEqual(requestedType, kAudioServerPlugInTypeUUID) ? gDriver : NULL;
 }

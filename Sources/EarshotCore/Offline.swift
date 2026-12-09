@@ -1,6 +1,6 @@
 // Offline processing (tests, CLI, sample generation).
 // SPDX-License-Identifier: MIT
-import CPulseDSP
+import CEarshotDSP
 import Foundation
 
 public enum Offline {
@@ -11,7 +11,7 @@ public enum Offline {
         let m = RNNoiseModel.shared
         input.withUnsafeBufferPointer { inp in
             out.withUnsafeMutableBufferPointer { o in
-                pf_mic_process_offline(&p, rate, m.pointer, m.length, inp.baseAddress, o.baseAddress, UInt32(input.count), UInt32(block))
+                es_mic_process_offline(&p, rate, m.pointer, m.length, inp.baseAddress, o.baseAddress, UInt32(input.count), UInt32(block))
             }
         }
         return out

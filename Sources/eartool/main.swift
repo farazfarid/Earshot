@@ -1,23 +1,23 @@
-// pulsetool – command line companion for Pulse for Mac.
-//   pulsetool process <in.wav> <out.wav> [--preset party|calls|neutral|streaming] [--bypass]
-//   pulsetool presets
-//   pulsetool devices                  list CoreAudio devices (incl. hidden Pulse for Mac bridges)
-//   pulsetool loopback                 test the installed driver: tone in → tone out on both pairs
+// eartool – command line companion for Earshot.
+//   eartool process <in.wav> <out.wav> [--preset party|calls|neutral|streaming] [--bypass]
+//   eartool presets
+//   eartool devices                  list CoreAudio devices (incl. hidden Earshot bridges)
+//   eartool loopback                 test the installed driver: tone in → tone out on both pairs
 // SPDX-License-Identifier: MIT
 import CoreAudio
 import Foundation
-import PulseCore
+import EarshotCore
 
 func die(_ s: String) -> Never { FileHandle.standardError.write((s + "\n").data(using: .utf8)!); exit(1) }
 var args = Array(CommandLine.arguments.dropFirst())
-guard let cmd = args.first else { die("usage: pulsetool process <in.wav> <out.wav> [--preset id] [--bypass] | presets") }
+guard let cmd = args.first else { die("usage: eartool process <in.wav> <out.wav> [--preset id] [--bypass] | presets") }
 args.removeFirst()
 
 switch cmd {
 case "presets":
     for p in MicPresets.all { print(p.id) }
 case "process":
-    guard args.count >= 2 else { die("usage: pulsetool process <in.wav> <out.wav> [--preset id] [--bypass]") }
+    guard args.count >= 2 else { die("usage: eartool process <in.wav> <out.wav> [--preset id] [--bypass]") }
     let inURL = URL(fileURLWithPath: args[0]), outURL = URL(fileURLWithPath: args[1])
     var settings = MicPresets.calls
     if let i = args.firstIndex(of: "--preset"), i + 1 < args.count {
@@ -32,7 +32,7 @@ case "process":
         settings = try JSONDecoder().decode(MicSettings.self, from: JSONSerialization.data(withJSONObject: dict))
     }
     let bypass = args.contains("--bypass")
-    guard RNNoiseModel.shared.isAvailable || !settings.nsOn else { die("RNNoise weights not found (set PULSE_RNNOISE_WEIGHTS)") }
+    guard RNNoiseModel.shared.isAvailable || !settings.nsOn else { die("RNNoise weights not found (set EARSHOT_RNNOISE_WEIGHTS)") }
     let a = try WAV.read(inURL)
     let t0 = Date()
     let y = Offline.processMic(a.mono, rate: a.sampleRate, settings: settings, bypass: bypass)
@@ -45,8 +45,8 @@ case "devices":
         print("\(d)\t\(AudioHW.name(d) ?? "?")\t\(AudioHW.uid(d) ?? "?")\t\(io)\t\(Int(AudioHW.nominalSampleRate(d) ?? 0)) Hz")
     }
 case "loopback":
-    let pairs = [("com.farazfarid.pulseformac.output", "com.farazfarid.pulseformac.output.bridge", "headphones (Pulse for Mac → Bridge Out)"),
-                 ("com.farazfarid.pulseformac.mic.bridge", "com.farazfarid.pulseformac.mic", "mic (Mic Bridge → Pulse for Mac Mic)")]
+    let pairs = [("com.farazfarid.earshot.output", "com.farazfarid.earshot.output.bridge", "headphones (Earshot → Bridge Out)"),
+                 ("com.farazfarid.earshot.mic.bridge", "com.farazfarid.earshot.mic", "mic (Mic Bridge → Earshot Mic)")]
     var failed = false
     for (wUID, rUID, label) in pairs {
         guard let w = AudioHW.device(uid: wUID), let r = AudioHW.device(uid: rUID) else { die("driver not installed (\(wUID) missing) – run scripts/install.sh") }

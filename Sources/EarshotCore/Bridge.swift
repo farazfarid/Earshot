@@ -1,10 +1,10 @@
 // Connects a hidden virtual device to the real USB adapter through a private aggregate device.
 // The adapter is the clock master; the virtual device gets drift compensation, so the two clocks
-// never drift apart. The IOProc itself is C (CPulseDSP), so the real-time thread never runs Swift.
+// never drift apart. The IOProc itself is C (CEarshotDSP), so the real-time thread never runs Swift.
 // Architecture from Eolyra's Bridge.swift (MIT, github.com/dinoblack/Eolyra).
 // SPDX-License-Identifier: MIT
 import CoreAudio
-import CPulseDSP
+import CEarshotDSP
 import Foundation
 
 public enum BridgeError: Error, CustomStringConvertible {
@@ -34,8 +34,8 @@ public final class Bridge {
     public func start(clockUID: String, virtualUID: String, bufferFrames: UInt32) throws {
         stop()
         let desc: [String: Any] = [
-            kAudioAggregateDeviceNameKey: "Pulse for Mac Bridge (\(label))",
-            kAudioAggregateDeviceUIDKey: "com.farazfarid.pulseformac.bridge.\(label).\(UUID().uuidString)",
+            kAudioAggregateDeviceNameKey: "Earshot Bridge (\(label))",
+            kAudioAggregateDeviceUIDKey: "com.farazfarid.earshot.bridge.\(label).\(UUID().uuidString)",
             kAudioAggregateDeviceIsPrivateKey: 1,
             kAudioAggregateDeviceIsStackedKey: 0,
             kAudioAggregateDeviceMainSubDeviceKey: clockUID,
@@ -82,7 +82,7 @@ public enum Log {
         let f = DateFormatter(); f.dateFormat = "HH:mm:ss"
         let line = "\(f.string(from: Date()))  \(s)"
         lock.lock(); lines.append(line); if lines.count > 400 { lines.removeFirst(lines.count - 400) }; lock.unlock()
-        NSLog("[PulseForMac] %@", s)
+        NSLog("[Earshot] %@", s)
     }
     public static var all: [String] { lock.lock(); defer { lock.unlock() }; return lines }
 }

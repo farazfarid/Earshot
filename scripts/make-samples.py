@@ -2,16 +2,16 @@
 """Builds before/after listening samples for the mic chain (developer tool, needs numpy).
 
 Speech comes from macOS `say` (synthetic voice, so the test is repeatable and contains no real person);
-noise is synthesized. Every scenario is processed with `pulsetool process` using the real C chain.
+noise is synthesized. Every scenario is processed with `eartool process` using the real C chain.
 Writes docs/samples/*.wav and docs/samples/REPORT.md with measured levels.
-Usage: scripts/make-samples.py [pulsetool path]
+Usage: scripts/make-samples.py [eartool path]
 """
 import os, subprocess, sys, tempfile, wave
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "samples")
-TOOL = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, ".build", "release", "pulsetool")
+TOOL = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, ".build", "release", "eartool")
 FS = 48000
 rng = np.random.default_rng(7)
 os.makedirs(OUT, exist_ok=True)
@@ -114,7 +114,7 @@ def measure(x, masks):
 
 lines = ["# Mic chain – before/after", "",
          "Synthetic test: German TTS voice (macOS `say`, Anna) + synthesized noise, 48 kHz mono, 24-bit.",
-         "Processed by the real C chain (`pulsetool process`), latency-compensated.",
+         "Processed by the real C chain (`eartool process`), latency-compensated.",
          "Voice = RMS while the clean voice is active, Pause = RMS where the voice is silent (lower = less noise).",
          "Voice − pause is the audible signal-to-noise ratio; higher is better.", "",
          "| Scene | Version | Voice dBFS | Pause dBFS | Voice − pause | Peak dBFS |", "|---|---|---:|---:|---:|---:|"]

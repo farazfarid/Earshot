@@ -12,7 +12,7 @@ public final class RNNoiseModel {
     private init() {
         let candidates: [URL?] = [
             Bundle.main.url(forResource: "rnnoise-weights", withExtension: "bin"),
-            ProcessInfo.processInfo.environment["PULSE_RNNOISE_WEIGHTS"].map { URL(fileURLWithPath: $0) },
+            ProcessInfo.processInfo.environment["EARSHOT_RNNOISE_WEIGHTS"].map { URL(fileURLWithPath: $0) },
             URL(fileURLWithPath: CommandLine.arguments[0]).deletingLastPathComponent().appendingPathComponent("rnnoise-weights.bin"),
             URL(fileURLWithPath: FileManager.default.currentDirectoryPath).appendingPathComponent("Resources/rnnoise-weights.bin"),
         ]

@@ -1,8 +1,8 @@
 // Settings window: general, headphones (EQ), microphone chain, sidetone, device diagnostics, about.
 // SPDX-License-Identifier: MIT
 import AppKit
-import CPulseDSP
-import PulseCore
+import CEarshotDSP
+import EarshotCore
 import SwiftUI
 
 enum SettingsTab: String, CaseIterable, Identifiable {
@@ -60,6 +60,10 @@ struct GeneralPane: View {
     @EnvironmentObject var c: HeadsetController
     @State private var loginItem = LoginItem.isEnabled
     @State private var loginError: String?
+    @AppStorage("muteHotkey") private var muteHotkey = true
+    @AppStorage("muteSound") private var muteSound = true
+    @State private var driverBusy = false
+    @State private var driverMessage: String?
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(L("tab.general")).font(.title2.bold())
@@ -77,8 +81,41 @@ struct GeneralPane: View {
             Toggle(L("general.keepMicWarm"), isOn: $c.general.keepMicWarm)
             Text(L("general.keepMicWarm.help")).font(.caption).foregroundStyle(.secondary)
             Divider()
+            Toggle(L("general.muteHotkey", Hotkey.micMuteDisplay), isOn: $muteHotkey)
+            Toggle(L("general.muteSound"), isOn: $muteSound).disabled(!muteHotkey).padding(.leading, 20)
+            Divider()
+            Text(L("driver.title")).font(.headline)
+            HStack {
+                Text(c.state.driverInstalled
+                     ? L("driver.status.installed", DriverInstaller.installedVersion ?? "?")
+                     : L("device.driver.missing")).foregroundStyle(.secondary)
+                Spacer()
+                if !c.state.driverInstalled || DriverInstaller.updateAvailable {
+                    Button(c.state.driverInstalled ? L("driver.update") : L("driver.install")) { run(DriverInstaller.install) }.disabled(driverBusy)
+                }
+                if c.state.driverInstalled {
+                    Button(L("driver.uninstall")) { run(DriverInstaller.uninstall) }.disabled(driverBusy)
+                }
+            }
+            Text(L("driver.help")).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            if let m = driverMessage { Text(m).font(.caption).foregroundStyle(.orange) }
+            Divider()
             Text(L("general.language")).font(.caption).foregroundStyle(.secondary)
             Text(L("general.privacy")).font(.caption).foregroundStyle(.secondary)
+        }
+    }
+}
+
+extension GeneralPane {
+    private func run(_ job: @escaping () -> String?) {
+        driverBusy = true; driverMessage = nil
+        DispatchQueue.global(qos: .userInitiated).async {
+            let err = job()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                driverBusy = false
+                if let err, err != "cancelled" { driverMessage = err }
+                c.restartBridges()
+            }
         }
     }
 }
@@ -103,7 +140,7 @@ struct EQCurve: View {
             var pp = p
             for i in 0...200 {
                 let hz = 20 * pow(1000.0, Double(i) / 200)
-                let db = Double(pf_out_eq_response_db(&pp, rate, hz))
+                let db = Double(es_out_eq_response_db(&pp, rate, hz))
                 let pt = CGPoint(x: x(hz), y: y(max(-15, min(15, db))))
                 if i == 0 { curve.move(to: pt) } else { curve.addLine(to: pt) }
             }
@@ -253,7 +290,7 @@ struct MicPane: View {
             stage(L("mic.outputGain"), on: nil) {
                 LabeledSlider(title: L("gain"), value: $c.mic.outputGainDB, range: -12...12)
             }
-            Text(L("mic.latency", Int(pf_mic_latency(pf_engine_mic(c.engine))) * 1000 / 48000)).font(.caption).foregroundStyle(.secondary)
+            Text(L("mic.latency", Int(es_mic_latency(es_engine_mic(c.engine))) * 1000 / 48000)).font(.caption).foregroundStyle(.secondary)
         }
         .onAppear { meters.start(c) }
         .onDisappear { meters.stop() }
@@ -398,7 +435,7 @@ struct DevicePane: View {
 
     private func copyDiagnostics() {
         let i = c.adapterInfo
-        var s = "Pulse for Mac \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") ?? "")\n"
+        var s = "Earshot \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") ?? "")\n"
         s += "macOS \(ProcessInfo.processInfo.operatingSystemVersionString)\n"
         s += "adapter: \(c.state.connected), driver: \(c.state.driverInstalled)\n"
         s += "out: \(fmt(i.outRate, i.outChannels, i.outBits, i.outRates))\nin: \(fmt(i.inRate, i.inChannels, i.inBits, i.inRates))\n"
@@ -416,7 +453,7 @@ struct AboutPane: View {
             HStack(spacing: 14) {
                 Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 64, height: 64)
                 VStack(alignment: .leading) {
-                    Text("Pulse for Mac").font(.title.bold())
+                    Text("Earshot").font(.title.bold())
                     Text(L("about.version", (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "dev")).foregroundStyle(.secondary)
                 }
             }
@@ -427,7 +464,7 @@ struct AboutPane: View {
             Text(L("about.credits.eolyra")).font(.callout).fixedSize(horizontal: false, vertical: true)
             Text(L("about.credits.rnnoise")).font(.callout).fixedSize(horizontal: false, vertical: true)
             Text(L("about.license")).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            Text("github.com/farazfarid/PulseForMac").font(.callout.monospaced()).textSelection(.enabled)
+            Text("github.com/farazfarid/Earshot").font(.callout.monospaced()).textSelection(.enabled)
         }
     }
 }

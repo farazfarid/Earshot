@@ -4,10 +4,10 @@
 <dict>
 	<key>CFBundleDevelopmentRegion</key><string>en</string>
 	<key>CFBundleLocalizations</key><array><string>en</string><string>de</string></array>
-	<key>CFBundleDisplayName</key><string>Pulse for Mac</string>
-	<key>CFBundleName</key><string>Pulse for Mac</string>
-	<key>CFBundleExecutable</key><string>PulseForMac</string>
-	<key>CFBundleIdentifier</key><string>com.farazfarid.PulseForMac</string>
+	<key>CFBundleDisplayName</key><string>Earshot</string>
+	<key>CFBundleName</key><string>Earshot</string>
+	<key>CFBundleExecutable</key><string>Earshot</string>
+	<key>CFBundleIdentifier</key><string>com.farazfarid.Earshot</string>
 	<key>CFBundleIconFile</key><string>AppIcon</string>
 	<key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
 	<key>CFBundlePackageType</key><string>APPL</string>
@@ -16,7 +16,7 @@
 	<key>LSMinimumSystemVersion</key><string>13.0</string>
 	<key>LSUIElement</key><true/>
 	<key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
-	<key>NSMicrophoneUsageDescription</key><string>Pulse for Mac processes your headset microphone (noise suppression, levels, sidetone). Audio never leaves your Mac.</string>
+	<key>NSMicrophoneUsageDescription</key><string>Earshot processes your headset microphone (noise suppression, levels, sidetone). Audio never leaves your Mac.</string>
 	<key>NSHumanReadableCopyright</key><string>© 2026 Fabian Faraz Farid. MIT License.</string>
 	<key>NSPrincipalClass</key><string>NSApplication</string>
 </dict>

@@ -1,6 +1,6 @@
 // Settings models (Codable, persisted in UserDefaults) and presets.
 // SPDX-License-Identifier: MIT
-import CPulseDSP
+import CEarshotDSP
 import Foundation
 
 // MARK: - Microphone
@@ -19,8 +19,8 @@ public struct MicSettings: Codable, Equatable {
 
     public init() {}
 
-    public func cParams(bypass: Bool) -> pf_mic_params {
-        var p = pf_mic_params()
+    public func cParams(bypass: Bool) -> es_mic_params {
+        var p = es_mic_params()
         p.bypass = bypass ? 1 : 0
         p.inputGainDB = inputGainDB
         p.hpfOn = hpfOn ? 1 : 0; p.hpfHz = hpfHz
@@ -87,7 +87,7 @@ public enum MicPresets {
 public struct HeadphoneSettings: Codable, Equatable {
     public var preampDB: Float = 0
     public var eqOn = true
-    public var eqGainsDB: [Float] = Array(repeating: 0, count: Int(PF_EQ_BANDS))
+    public var eqGainsDB: [Float] = Array(repeating: 0, count: Int(ES_EQ_BANDS))
     public var crossfeedOn = false, crossfeedFeedDB: Float = 6, crossfeedCutHz: Float = 700
     public var balance: Float = 0
     public var mono = false
@@ -95,8 +95,8 @@ public struct HeadphoneSettings: Codable, Equatable {
 
     public init() {}
 
-    public func cParams(sidetone: SidetoneSettings) -> pf_out_params {
-        var p = pf_out_params()
+    public func cParams(sidetone: SidetoneSettings) -> es_out_params {
+        var p = es_out_params()
         p.preampDB = preampDB
         p.eqOn = eqOn ? 1 : 0
         withUnsafeMutableBytes(of: &p.eqGainsDB) { raw in
@@ -110,7 +110,7 @@ public struct HeadphoneSettings: Codable, Equatable {
         return p
     }
 
-    public static let frequencies: [Float] = withUnsafeBytes(of: pf_eq_frequencies) { Array($0.bindMemory(to: Float.self)) }
+    public static let frequencies: [Float] = withUnsafeBytes(of: es_eq_frequencies) { Array($0.bindMemory(to: Float.self)) }
 }
 
 public struct EQPreset: Identifiable, Equatable {

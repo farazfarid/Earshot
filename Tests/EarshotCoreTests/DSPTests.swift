@@ -1,8 +1,8 @@
 // Unit tests for the DSP chains and helpers (run with scripts/test.sh or `swift test`).
 // SPDX-License-Identifier: MIT
-import CPulseDSP
+import CEarshotDSP
 import Foundation
-@testable import PulseCore
+@testable import EarshotCore
 import XCTest
 
 final class DSPTests: XCTestCase {
@@ -18,7 +18,7 @@ final class DSPTests: XCTestCase {
 
     func testWAVRoundTrip() throws {
         let x = sine(440, 0.5, seconds: 0.1)
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("pulse-test.wav")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("earshot-test.wav")
         try WAV.write(WAVAudio(sampleRate: rate, channels: [x]), to: url)
         let y = try WAV.read(url)
         XCTAssertEqual(y.sampleRate, rate)
@@ -63,27 +63,27 @@ final class DSPTests: XCTestCase {
 
     func testFlatEQResponseIsZero() {
         var p = HeadphoneSettings().cParams(sidetone: SidetoneSettings())
-        for hz in [50.0, 1000, 10000] { XCTAssertEqual(Double(pf_out_eq_response_db(&p, rate, hz)), 0, accuracy: 0.01) }
+        for hz in [50.0, 1000, 10000] { XCTAssertEqual(Double(es_out_eq_response_db(&p, rate, hz)), 0, accuracy: 0.01) }
     }
 
     func testBassPresetBoostsLows() {
         var h = HeadphoneSettings(); h.eqOn = true
         h.eqGainsDB = EQPresets.all.first { $0.id == "bass" }!.gains
         var p = h.cParams(sidetone: SidetoneSettings())
-        XCTAssertGreaterThan(Double(pf_out_eq_response_db(&p, rate, 40)), 4)
-        XCTAssertEqual(Double(pf_out_eq_response_db(&p, rate, 4000)), 0, accuracy: 0.5)
+        XCTAssertGreaterThan(Double(es_out_eq_response_db(&p, rate, 40)), 4)
+        XCTAssertEqual(Double(es_out_eq_response_db(&p, rate, 4000)), 0, accuracy: 0.5)
     }
 
     func testOutputChainLimiterAndBalance() {
-        let c = pf_out_create(rate)!
-        defer { pf_out_destroy(c) }
+        let c = es_out_create(rate)!
+        defer { es_out_destroy(c) }
         var h = HeadphoneSettings(); h.balance = -1; h.limiterOn = true
         var p = h.cParams(sidetone: SidetoneSettings())
-        pf_out_set_params(c, &p)
+        es_out_set_params(c, &p)
         var buf = [Float](repeating: 0, count: 2 * 4800)
         for i in 0..<4800 { let v = 1.5 * Float(sin(2 * .pi * 500 * Double(i) / rate)); buf[2 * i] = v; buf[2 * i + 1] = v }
         buf.withUnsafeMutableBufferPointer { b in
-            for off in stride(from: 0, to: 4800, by: 480) { pf_out_process(c, b.baseAddress! + 2 * off, 480, nil) }
+            for off in stride(from: 0, to: 4800, by: 480) { es_out_process(c, b.baseAddress! + 2 * off, 480, nil) }
         }
         let left = stride(from: 2 * 960, to: buf.count, by: 2).map { abs(buf[$0]) }.max()!
         let right = stride(from: 2 * 960 + 1, to: buf.count, by: 2).map { abs(buf[$0]) }.max()!

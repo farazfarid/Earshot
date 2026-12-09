@@ -1,6 +1,6 @@
-// Pulse for Mac – real-time DSP. See pf_dsp.h.
+// Earshot – real-time DSP. See es_dsp.h.
 // SPDX-License-Identifier: MIT
-#include "pf_dsp.h"
+#include "es_dsp.h"
 #include "rnnoise.h"
 
 #include <math.h>
@@ -143,10 +143,10 @@ static inline void lim_run(limiter *l, float *x, int ch) {
 
 // MARK: - Microphone chain
 
-struct pf_mic_chain {
+struct es_mic_chain {
     double fs;
     seqlock lock;
-    pf_mic_params shared, cur, tmp;
+    es_mic_params shared, cur, tmp;
     uint32_t curSeq;
 
     float inGain, outGain;
@@ -177,10 +177,11 @@ struct pf_mic_chain {
     _Atomic float mInPeak, mInRms, mOutPeak, mOutRms, mVad, mGate, mAgc, mComp, mDeess, mLim, mVoice;
     _Atomic float pendingVoice;   // NAN = none
     _Atomic uint32_t mBlocks;
+    _Atomic double sTot, sVoice, sPause, sPauseIn, sPauseOut, sVoiceOut, sLim;   // written by the audio thread only
 };
 
-void pf_mic_default_params(pf_mic_params *p) {
-    *p = (pf_mic_params){
+void es_mic_default_params(es_mic_params *p) {
+    *p = (es_mic_params){
         .bypass = 0, .inputGainDB = 0,
         .hpfOn = 1, .hpfHz = 80,
         .nsOn = 1, .nsStrength = 0.85f,
@@ -194,8 +195,8 @@ void pf_mic_default_params(pf_mic_params *p) {
     };
 }
 
-static void mic_apply_params(pf_mic_chain *c) {
-    const pf_mic_params *p = &c->cur;
+static void mic_apply_params(es_mic_chain *c) {
+    const es_mic_params *p = &c->cur;
     double fs = c->fs;
     c->inGain = db2lin(clampf(p->inputGainDB, -24, 40));
     c->outGain = db2lin(clampf(p->outputGainDB, -24, 24));
@@ -211,8 +212,8 @@ static void mic_apply_params(pf_mic_chain *c) {
     lim_setup(&c->lim, fs, clampf(p->limiterCeilingDB, -12, 0));
 }
 
-pf_mic_chain *pf_mic_create(double fs, const void *model, int modelLength) {
-    pf_mic_chain *c = calloc(1, sizeof *c);
+es_mic_chain *es_mic_create(double fs, const void *model, int modelLength) {
+    es_mic_chain *c = calloc(1, sizeof *c);
     if (!c) return NULL;
     c->fs = fs > 0 ? fs : 48000;
     if (model && modelLength > 0) {
@@ -220,7 +221,7 @@ pf_mic_chain *pf_mic_create(double fs, const void *model, int modelLength) {
         RNNModel *m = rnnoise_model_from_buffer(model, modelLength);
         c->rn = m ? rnnoise_create(m) : NULL;   // the model struct is tiny; leaked on purpose (shared blob)
     }
-    pf_mic_default_params(&c->shared);
+    es_mic_default_params(&c->shared);
     c->cur = c->shared;
     c->curSeq = 0;
     c->fadeK = tc(c->fs, 6);
@@ -238,13 +239,13 @@ pf_mic_chain *pf_mic_create(double fs, const void *model, int modelLength) {
     return c;
 }
 
-void pf_mic_destroy(pf_mic_chain *c) {
+void es_mic_destroy(es_mic_chain *c) {
     if (!c) return;
     if (c->rn) rnnoise_destroy(c->rn);
     free(c);
 }
 
-void pf_mic_reset(pf_mic_chain *c) {
+void es_mic_reset(es_mic_chain *c) {
     memset(c->hpfS, 0, sizeof c->hpfS); memset(c->eqS, 0, sizeof c->eqS); memset(&c->deS, 0, sizeof c->deS);
     memset(c->nsIn, 0, sizeof c->nsIn); memset(c->nsOut, 0, sizeof c->nsOut); memset(c->nsDry, 0, sizeof c->nsDry); c->nsDryPos = 0;
     memset(c->dly, 0, sizeof c->dly);
@@ -253,28 +254,31 @@ void pf_mic_reset(pf_mic_chain *c) {
     lim_setup(&c->lim, c->fs, c->cur.limiterCeilingDB);
 }
 
-void pf_mic_set_params(pf_mic_chain *c, const pf_mic_params *p) { seq_write(&c->lock, &c->shared, p, sizeof *p); }
+void es_mic_set_params(es_mic_chain *c, const es_mic_params *p) { seq_write(&c->lock, &c->shared, p, sizeof *p); }
 
-uint32_t pf_mic_latency(pf_mic_chain *c) {
+uint32_t es_mic_latency(es_mic_chain *c) {
     return (uint32_t)((c->cur.nsOn && c->rn ? NS_LATENCY : 0) + (c->cur.limiterOn ? (c->lim.la > 0 ? c->lim.la : 0) : 0));
 }
 
-void pf_mic_get_meters(pf_mic_chain *c, pf_mic_meters *m) {
+void es_mic_get_meters(es_mic_chain *c, es_mic_meters *m) {
     m->inPeak = atomic_load(&c->mInPeak); m->inRms = atomic_load(&c->mInRms);
     m->outPeak = atomic_load(&c->mOutPeak); m->outRms = atomic_load(&c->mOutRms);
     m->vad = atomic_load(&c->mVad); m->gateDB = atomic_load(&c->mGate); m->agcDB = atomic_load(&c->mAgc);
     m->compDB = atomic_load(&c->mComp); m->deessDB = atomic_load(&c->mDeess); m->limDB = atomic_load(&c->mLim);
     m->voiceDB = atomic_load(&c->mVoice);
     m->blocks = atomic_load(&c->mBlocks);
+    m->totFrames = atomic_load(&c->sTot); m->voiceFrames = atomic_load(&c->sVoice); m->pauseFrames = atomic_load(&c->sPause);
+    m->pauseInSq = atomic_load(&c->sPauseIn); m->pauseOutSq = atomic_load(&c->sPauseOut);
+    m->voiceOutSq = atomic_load(&c->sVoiceOut); m->limFrames = atomic_load(&c->sLim);
 }
 
-void pf_mic_set_voice_level(pf_mic_chain *c, float db) { atomic_store(&c->pendingVoice, db); }
+void es_mic_set_voice_level(es_mic_chain *c, float db) { atomic_store(&c->pendingVoice, db); }
 
-void pf_mic_process(pf_mic_chain *c, float *buf, uint32_t frames, float *tap) {
+void es_mic_process(es_mic_chain *c, float *buf, uint32_t frames, float *tap) {
     if (seq_read(&c->lock, &c->curSeq, &c->cur, &c->shared, &c->tmp, sizeof c->cur)) mic_apply_params(c);
     float pv = atomic_load_explicit(&c->pendingVoice, memory_order_relaxed);
     if (!isnan(pv)) { c->speechDB = clampf(pv, -50, 0); atomic_store_explicit(&c->pendingVoice, NAN, memory_order_relaxed); }
-    const pf_mic_params *p = &c->cur;
+    const es_mic_params *p = &c->cur;
     const bool ns = p->nsOn && c->rn;
     const float nsMix = clampf(p->nsStrength, 0, 1);
     const int latency = (ns ? NS_LATENCY : 0) + (p->limiterOn ? c->lim.la : 0);
@@ -286,6 +290,7 @@ void pf_mic_process(pf_mic_chain *c, float *buf, uint32_t frames, float *tap) {
     const float deThr = p->deessThresholdDB, deMax = fabsf(p->deessMaxReductionDB);
 
     float inPk = 0, inSq = 0, outPk = 0, outSq = 0;
+    uint32_t voiceN = 0, talkN = 0;
     float gateMin = 0, compMin = 0, deMin = 0;
     c->lim.minG = 1;
 
@@ -326,6 +331,7 @@ void pf_mic_process(pf_mic_chain *c, float *buf, uint32_t frames, float *tap) {
         if (talking && stDB > c->speechDB) c->speechDB = stDB;
         else c->speechDB = fmaxf(-50.0f, c->speechDB - c->speechRel);
         bool ownVoice = talking && stDB > c->speechDB - 12;
+        voiceN += ownVoice; talkN += talking;
 
         // Gate / expander (hysteresis 4 dB, 200 ms hold, optional VAD key). The threshold rises
         // with the own-voice level so background talkers do not hold the gate open.
@@ -411,61 +417,68 @@ void pf_mic_process(pf_mic_chain *c, float *buf, uint32_t frames, float *tap) {
     atomic_store_explicit(&c->mLim, p->limiterOn ? lin2db(c->lim.minG) : 0, memory_order_relaxed);
     atomic_store_explicit(&c->mVoice, c->speechDB, memory_order_relaxed);
     atomic_fetch_add_explicit(&c->mBlocks, 1, memory_order_relaxed);
+    // Cumulative statistics (single writer, so load + store is enough).
+    #define ACC(field, v) atomic_store_explicit(&c->field, atomic_load_explicit(&c->field, memory_order_relaxed) + (v), memory_order_relaxed)
+    ACC(sTot, frames);
+    if (voiceN * 2 > frames) { ACC(sVoice, frames); ACC(sVoiceOut, outSq); }
+    else if (talkN == 0) { ACC(sPause, frames); ACC(sPauseIn, inSq); ACC(sPauseOut, outSq); }
+    if (p->limiterOn && c->lim.minG < 0.944f) ACC(sLim, frames);
 }
 
-void pf_mic_process_offline(const pf_mic_params *p, double rate, const void *model, int modelLength,
+void es_mic_process_offline(const es_mic_params *p, double rate, const void *model, int modelLength,
                             const float *in, float *out, uint32_t frames, uint32_t block) {
-    pf_mic_chain *c = pf_mic_create(rate, model, modelLength);
+    es_mic_chain *c = es_mic_create(rate, model, modelLength);
     if (!c) return;
-    pf_mic_set_params(c, p);
+    es_mic_set_params(c, p);
     if (block == 0 || block > SCRATCH) block = 512;
     // Run once on silence so the new parameters are applied before measuring the latency.
     float z[1] = { 0 };
-    pf_mic_process(c, z, 0, NULL);
-    pf_mic_reset(c);
-    uint32_t lat = pf_mic_latency(c);
+    es_mic_process(c, z, 0, NULL);
+    es_mic_reset(c);
+    uint32_t lat = es_mic_latency(c);
     uint32_t total = frames + lat;
     float *tmp = calloc(total, sizeof(float));
     memcpy(tmp, in, frames * sizeof(float));
     for (uint32_t i = 0; i < total; i += block) {
         uint32_t n = total - i < block ? total - i : block;
-        pf_mic_process(c, tmp + i, n, NULL);
+        es_mic_process(c, tmp + i, n, NULL);
     }
     memcpy(out, tmp + lat, frames * sizeof(float));
     free(tmp);
-    pf_mic_destroy(c);
+    es_mic_destroy(c);
 }
 
 // MARK: - Headphone chain
 
-const float pf_eq_frequencies[PF_EQ_BANDS] = { 31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000 };
+const float es_eq_frequencies[ES_EQ_BANDS] = { 31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000 };
 #define EQ_Q 1.41
 
-struct pf_out_chain {
+struct es_out_chain {
     double fs;
     seqlock lock;
-    pf_out_params shared, cur, tmp;
+    es_out_params shared, cur, tmp;
     uint32_t curSeq;
     float preamp, gl, gr, stGain;
-    bq_coef eqC[PF_EQ_BANDS]; bq_state eqS[2][PF_EQ_BANDS]; bool eqActive[PF_EQ_BANDS];
+    bq_coef eqC[ES_EQ_BANDS]; bq_state eqS[2][ES_EQ_BANDS]; bool eqActive[ES_EQ_BANDS];
     float xfK, xfA, xfC, xfL, xfR;   // crossfeed: one-pole LP coefficient, direct LF gain, cross gain, LP states
     limiter lim;
     _Atomic float mPkL, mPkR, mLim, mSt;
     _Atomic uint32_t mBlocks, mUnderruns;
+    _Atomic double sTot, sSq, sAudible, sLoud, sLim;   // written by the audio thread only
 };
 
-void pf_out_default_params(pf_out_params *p) {
+void es_out_default_params(es_out_params *p) {
     memset(p, 0, sizeof *p);
     p->eqOn = 1; p->crossfeedOn = 0; p->crossfeedFeedDB = 6; p->crossfeedCutHz = 700;
     p->limiterOn = 1; p->limiterCeilingDB = -0.3f;
     p->sidetoneOn = 0; p->sidetoneGainDB = -12;
 }
 
-static void out_apply_params(pf_out_chain *c) {
-    const pf_out_params *p = &c->cur;
+static void out_apply_params(es_out_chain *c) {
+    const es_out_params *p = &c->cur;
     c->preamp = db2lin(clampf(p->preampDB, -30, 12));
-    for (int b = 0; b < PF_EQ_BANDS; b++) {
-        c->eqC[b] = bq_peak(c->fs, pf_eq_frequencies[b], EQ_Q, clampf(p->eqGainsDB[b], -15, 15));
+    for (int b = 0; b < ES_EQ_BANDS; b++) {
+        c->eqC[b] = bq_peak(c->fs, es_eq_frequencies[b], EQ_Q, clampf(p->eqGainsDB[b], -15, 15));
         c->eqActive[b] = fabsf(p->eqGainsDB[b]) >= 0.01f;
     }
     float bal = clampf(p->balance, -1, 1);
@@ -480,32 +493,34 @@ static void out_apply_params(pf_out_chain *c) {
     lim_setup(&c->lim, c->fs, clampf(p->limiterCeilingDB, -12, 0));
 }
 
-pf_out_chain *pf_out_create(double fs) {
-    pf_out_chain *c = calloc(1, sizeof *c);
+es_out_chain *es_out_create(double fs) {
+    es_out_chain *c = calloc(1, sizeof *c);
     if (!c) return NULL;
     c->fs = fs > 0 ? fs : 48000;
-    pf_out_default_params(&c->shared);
+    es_out_default_params(&c->shared);
     c->cur = c->shared;
     out_apply_params(c);
     return c;
 }
-void pf_out_destroy(pf_out_chain *c) { free(c); }
-void pf_out_set_params(pf_out_chain *c, const pf_out_params *p) { seq_write(&c->lock, &c->shared, p, sizeof *p); }
+void es_out_destroy(es_out_chain *c) { free(c); }
+void es_out_set_params(es_out_chain *c, const es_out_params *p) { seq_write(&c->lock, &c->shared, p, sizeof *p); }
 
-void pf_out_get_meters(pf_out_chain *c, pf_out_meters *m) {
+void es_out_get_meters(es_out_chain *c, es_out_meters *m) {
     m->outPeakL = atomic_load(&c->mPkL); m->outPeakR = atomic_load(&c->mPkR);
     m->limDB = atomic_load(&c->mLim); m->sidetonePeak = atomic_load(&c->mSt);
     m->blocks = atomic_load(&c->mBlocks); m->sidetoneUnderruns = atomic_load(&c->mUnderruns);
+    m->totFrames = atomic_load(&c->sTot); m->sumSq = atomic_load(&c->sSq); m->audibleFrames = atomic_load(&c->sAudible);
+    m->loudFrames = atomic_load(&c->sLoud); m->limFrames = atomic_load(&c->sLim);
 }
 
-void pf_out_process(pf_out_chain *c, float *buf, uint32_t frames, const float *st) {
+void es_out_process(es_out_chain *c, float *buf, uint32_t frames, const float *st) {
     if (seq_read(&c->lock, &c->curSeq, &c->cur, &c->shared, &c->tmp, sizeof c->cur)) out_apply_params(c);
-    const pf_out_params *p = &c->cur;
-    float pkL = 0, pkR = 0, pkS = 0;
+    const es_out_params *p = &c->cur;
+    float pkL = 0, pkR = 0, pkS = 0, sq = 0;
     c->lim.minG = 1;
     for (uint32_t i = 0; i < frames; i++) {
         float l = buf[2 * i] * c->preamp, r = buf[2 * i + 1] * c->preamp;
-        if (p->eqOn) for (int b = 0; b < PF_EQ_BANDS; b++) {
+        if (p->eqOn) for (int b = 0; b < ES_EQ_BANDS; b++) {
             if (!c->eqActive[b]) continue;
             l = bq_run(&c->eqC[b], &c->eqS[0][b], l);
             r = bq_run(&c->eqC[b], &c->eqS[1][b], r);
@@ -530,8 +545,9 @@ void pf_out_process(pf_out_chain *c, float *buf, uint32_t frames, const float *s
         buf[2 * i] = fr[0]; buf[2 * i + 1] = fr[1];
         if (fabsf(fr[0]) > pkL) pkL = fabsf(fr[0]);
         if (fabsf(fr[1]) > pkR) pkR = fabsf(fr[1]);
+        sq += 0.5f * (fr[0] * fr[0] + fr[1] * fr[1]);
     }
-    for (int b = 0; b < PF_EQ_BANDS; b++) { bq_flush(&c->eqS[0][b]); bq_flush(&c->eqS[1][b]); }
+    for (int b = 0; b < ES_EQ_BANDS; b++) { bq_flush(&c->eqS[0][b]); bq_flush(&c->eqS[1][b]); }
     if (fabsf(c->xfL) < 1e-20f) c->xfL = 0;
     if (fabsf(c->xfR) < 1e-20f) c->xfR = 0;
     atomic_store_explicit(&c->mPkL, pkL, memory_order_relaxed);
@@ -539,12 +555,19 @@ void pf_out_process(pf_out_chain *c, float *buf, uint32_t frames, const float *s
     atomic_store_explicit(&c->mSt, pkS, memory_order_relaxed);
     atomic_store_explicit(&c->mLim, p->limiterOn ? lin2db(c->lim.minG) : 0, memory_order_relaxed);
     atomic_fetch_add_explicit(&c->mBlocks, 1, memory_order_relaxed);
+    if (frames) {
+        float ms = sq / (float)frames;
+        ACC(sTot, frames); ACC(sSq, sq);
+        if (ms > 1e-6f) ACC(sAudible, frames);          // -60 dBFS
+        if (ms > 0.0631f) ACC(sLoud, frames);           // -12 dBFS
+        if (p->limiterOn && c->lim.minG < 0.944f) ACC(sLim, frames);
+    }
 }
 
-float pf_out_eq_response_db(const pf_out_params *p, double fs, double hz) {
+float es_out_eq_response_db(const es_out_params *p, double fs, double hz) {
     double db = p->preampDB;
-    if (p->eqOn) for (int b = 0; b < PF_EQ_BANDS; b++) {
-        bq_coef k = bq_peak(fs, pf_eq_frequencies[b], EQ_Q, clampf(p->eqGainsDB[b], -15, 15));
+    if (p->eqOn) for (int b = 0; b < ES_EQ_BANDS; b++) {
+        bq_coef k = bq_peak(fs, es_eq_frequencies[b], EQ_Q, clampf(p->eqGainsDB[b], -15, 15));
         db += bq_mag_db(&k, fs, hz);
     }
     return (float)db;
@@ -552,9 +575,9 @@ float pf_out_eq_response_db(const pf_out_params *p, double fs, double hz) {
 
 // MARK: - Engine
 
-struct pf_engine {
-    pf_mic_chain *mic;
-    pf_out_chain *out;
+struct es_engine {
+    es_mic_chain *mic;
+    es_out_chain *out;
     const void *model; int modelLen;
     double outRate, micRate;
 
@@ -576,33 +599,33 @@ struct pf_engine {
     _Atomic int recOn;
 };
 
-pf_engine *pf_engine_create(const void *model, int modelLength) {
-    pf_engine *e = calloc(1, sizeof *e);
+es_engine *es_engine_create(const void *model, int modelLength) {
+    es_engine *e = calloc(1, sizeof *e);
     if (!e) return NULL;
     e->model = model; e->modelLen = modelLength;
     e->outRate = 48000; e->micRate = 48000;
-    e->mic = pf_mic_create(48000, model, modelLength);
-    e->out = pf_out_create(48000);
+    e->mic = es_mic_create(48000, model, modelLength);
+    e->out = es_out_create(48000);
     return e;
 }
-void pf_engine_destroy(pf_engine *e) {
+void es_engine_destroy(es_engine *e) {
     if (!e) return;
-    pf_mic_destroy(e->mic); pf_out_destroy(e->out); free(e);
+    es_mic_destroy(e->mic); es_out_destroy(e->out); free(e);
 }
-pf_mic_chain *pf_engine_mic(pf_engine *e) { return e->mic; }
-pf_out_chain *pf_engine_out(pf_engine *e) { return e->out; }
-void pf_engine_set_sidetone_source(pf_engine *e, pf_sidetone_source s) { atomic_store(&e->source, (int)s); }
-void pf_engine_set_sidetone_enabled(pf_engine *e, int on) { atomic_store(&e->sidetoneOn, on); }
+es_mic_chain *es_engine_mic(es_engine *e) { return e->mic; }
+es_out_chain *es_engine_out(es_engine *e) { return e->out; }
+void es_engine_set_sidetone_source(es_engine *e, es_sidetone_source s) { atomic_store(&e->source, (int)s); }
+void es_engine_set_sidetone_enabled(es_engine *e, int on) { atomic_store(&e->sidetoneOn, on); }
 
-void pf_engine_configure(pf_engine *e, double outRate, double micRate) {
+void es_engine_configure(es_engine *e, double outRate, double micRate) {
     if (outRate > 0 && outRate != e->outRate) {
-        pf_out_params p = e->out->shared;
-        pf_out_destroy(e->out); e->out = pf_out_create(outRate); pf_out_set_params(e->out, &p);
+        es_out_params p = e->out->shared;
+        es_out_destroy(e->out); e->out = es_out_create(outRate); es_out_set_params(e->out, &p);
         e->outRate = outRate;
     }
     if (micRate > 0 && micRate != e->micRate) {
-        pf_mic_params p = e->mic->shared;
-        pf_mic_destroy(e->mic); e->mic = pf_mic_create(micRate, e->model, e->modelLen); pf_mic_set_params(e->mic, &p);
+        es_mic_params p = e->mic->shared;
+        es_mic_destroy(e->mic); e->mic = es_mic_create(micRate, e->model, e->modelLen); es_mic_set_params(e->mic, &p);
         e->micRate = micRate;
     }
     atomic_store(&e->wpos, 0); atomic_store(&e->rposPub, 0); e->rposValid = false;
@@ -617,7 +640,7 @@ static const AudioBuffer *firstBuffer(const AudioBufferList *l) {
 
 /// Reads `frames` sidetone samples at the headphone rate. Keeps latency low: if the producer is far
 /// ahead it skips forward; if it is behind it plays silence for the missing part.
-static void sidetone_read(pf_engine *e, float *dst, uint32_t frames) {
+static void sidetone_read(es_engine *e, float *dst, uint32_t frames) {
     uint64_t w = atomic_load_explicit(&e->wpos, memory_order_acquire);
     double step = e->micRate / e->outRate;
     double need = frames * step + 2;
@@ -641,10 +664,10 @@ static void sidetone_read(pf_engine *e, float *dst, uint32_t frames) {
     atomic_store_explicit(&e->rposPub, (uint64_t)e->rpos, memory_order_release);
 }
 
-OSStatus pf_out_ioproc(AudioObjectID dev, const AudioTimeStamp *_Nonnull now, const AudioBufferList *_Nonnull in,
+OSStatus es_out_ioproc(AudioObjectID dev, const AudioTimeStamp *_Nonnull now, const AudioBufferList *_Nonnull in,
                        const AudioTimeStamp *_Nonnull inTime, AudioBufferList *_Nonnull out, const AudioTimeStamp *_Nonnull outTime, void *_Nullable ctx) {
     (void)dev; (void)now; (void)inTime; (void)outTime;
-    pf_engine *e = ctx;
+    es_engine *e = ctx;
     for (UInt32 i = 0; out && i < out->mNumberBuffers; i++)
         if (out->mBuffers[i].mData) memset(out->mBuffers[i].mData, 0, out->mBuffers[i].mDataByteSize);
     const AudioBuffer *src = firstBuffer(in);
@@ -665,17 +688,17 @@ OSStatus pf_out_ioproc(AudioObjectID dev, const AudioTimeStamp *_Nonnull now, co
             e->outBuf[2 * f] = l; e->outBuf[2 * f + 1] = r;
         }
         if (wantSidetone) sidetone_read(e, e->stBuf, n);
-        pf_out_process(e->out, e->outBuf, n, wantSidetone ? e->stBuf : NULL);
+        es_out_process(e->out, e->outBuf, n, wantSidetone ? e->stBuf : NULL);
         for (UInt32 f = 0; f < n; f++)
             for (UInt32 ch = 0; ch < dCh; ch++) dp[(off + f) * dCh + ch] = e->outBuf[2 * f + (ch & 1)];
     }
     return noErr;
 }
 
-OSStatus pf_mic_ioproc(AudioObjectID dev, const AudioTimeStamp *_Nonnull now, const AudioBufferList *_Nonnull in,
+OSStatus es_mic_ioproc(AudioObjectID dev, const AudioTimeStamp *_Nonnull now, const AudioBufferList *_Nonnull in,
                        const AudioTimeStamp *_Nonnull inTime, AudioBufferList *_Nonnull out, const AudioTimeStamp *_Nonnull outTime, void *_Nullable ctx) {
     (void)dev; (void)now; (void)inTime; (void)outTime;
-    pf_engine *e = ctx;
+    es_engine *e = ctx;
     for (UInt32 i = 0; out && i < out->mNumberBuffers; i++)
         if (out->mBuffers[i].mData) memset(out->mBuffers[i].mData, 0, out->mBuffers[i].mDataByteSize);
     const AudioBuffer *src = firstBuffer(in);
@@ -697,7 +720,7 @@ OSStatus pf_mic_ioproc(AudioObjectID dev, const AudioTimeStamp *_Nonnull now, co
             uint32_t pos = atomic_load_explicit(&e->recPos, memory_order_relaxed), cap = atomic_load_explicit(&e->recCap, memory_order_relaxed);
             for (UInt32 f = 0; f < n && pos + f < cap; f++) raw[pos + f] = e->micBuf[f];
         }
-        pf_mic_process(e->mic, e->micBuf, n, e->tap);
+        es_mic_process(e->mic, e->micBuf, n, e->tap);
         if (rec) {
             float *proc = atomic_load_explicit(&e->recProc, memory_order_relaxed);
             uint32_t pos = atomic_load_explicit(&e->recPos, memory_order_relaxed), cap = atomic_load_explicit(&e->recCap, memory_order_relaxed);
@@ -707,7 +730,7 @@ OSStatus pf_mic_ioproc(AudioObjectID dev, const AudioTimeStamp *_Nonnull now, co
         }
         if (dp) for (UInt32 f = 0; f < n; f++) for (UInt32 ch = 0; ch < dCh; ch++) dp[(off + f) * dCh + ch] = e->micBuf[f];
         // Sidetone ring.
-        const float *st = source == PF_SIDETONE_PROCESSED ? e->micBuf : e->tap;
+        const float *st = source == ES_SIDETONE_PROCESSED ? e->micBuf : e->tap;
         uint64_t w = atomic_load_explicit(&e->wpos, memory_order_relaxed);
         for (UInt32 f = 0; f < n; f++) e->ring[(w + f) & (RING - 1)] = st[f];
         atomic_store_explicit(&e->wpos, w + n, memory_order_release);
@@ -715,11 +738,11 @@ OSStatus pf_mic_ioproc(AudioObjectID dev, const AudioTimeStamp *_Nonnull now, co
     return noErr;
 }
 
-void pf_engine_record_start(pf_engine *e, float *raw, float *processed, uint32_t capacity) {
+void es_engine_record_start(es_engine *e, float *raw, float *processed, uint32_t capacity) {
     atomic_store(&e->recOn, 0);
     atomic_store(&e->recRaw, raw); atomic_store(&e->recProc, processed);
     atomic_store(&e->recCap, capacity); atomic_store(&e->recPos, 0);
     atomic_store_explicit(&e->recOn, 1, memory_order_release);
 }
-uint32_t pf_engine_record_frames(pf_engine *e) { return atomic_load_explicit(&e->recPos, memory_order_acquire); }
-void pf_engine_record_stop(pf_engine *e) { atomic_store(&e->recOn, 0); }
+uint32_t es_engine_record_frames(es_engine *e) { return atomic_load_explicit(&e->recPos, memory_order_acquire); }
+void es_engine_record_stop(es_engine *e) { atomic_store(&e->recOn, 0); }

@@ -1,7 +1,7 @@
 // Shared SwiftUI components.
 // SPDX-License-Identifier: MIT
-import CPulseDSP
-import PulseCore
+import CEarshotDSP
+import EarshotCore
 import SwiftUI
 
 /// Horizontal level meter in dBFS (-60 … 0) with peak marker.
@@ -30,8 +30,8 @@ struct LevelMeter: View {
 
 /// Polls meters at ~25 Hz while visible.
 final class MeterModel: ObservableObject {
-    @Published var mic = pf_mic_meters()
-    @Published var out = pf_out_meters()
+    @Published var mic = es_mic_meters()
+    @Published var out = es_out_meters()
     private var timer: Timer?
     private weak var controller: HeadsetController?
     private var peakHold: Float = 0

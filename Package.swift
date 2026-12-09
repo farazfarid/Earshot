@@ -2,12 +2,12 @@
 import PackageDescription
 
 let package = Package(
-    name: "PulseForMac",
+    name: "Earshot",
     defaultLocalization: "en",
     platforms: [.macOS(.v13)],
     products: [
-        .executable(name: "PulseForMac", targets: ["PulseForMac"]),
-        .executable(name: "pulsetool", targets: ["pulsetool"]),
+        .executable(name: "Earshot", targets: ["Earshot"]),
+        .executable(name: "eartool", targets: ["eartool"]),
     ],
     targets: [
         .target(
@@ -17,18 +17,18 @@ let package = Package(
             cSettings: [
                 .define("USE_WEIGHTS_FILE"),
                 .headerSearchPath("."),
-                .unsafeFlags(["-O3", "-Wno-#warnings", "-Wno-unused-function", "-Wno-unused-variable"]),
+                .unsafeFlags(["-O3", "-Wno-#warnings", "-Wno-unused-function", "-Wno-unused-variable", "-Wno-shorten-64-to-32"]),
             ]
         ),
         .target(
-            name: "CPulseDSP",
+            name: "CEarshotDSP",
             dependencies: ["CRNNoise"],
-            path: "Sources/CPulseDSP",
+            path: "Sources/CEarshotDSP",
             cSettings: [.unsafeFlags(["-O3", "-ffast-math", "-fno-finite-math-only"])]
         ),
-        .target(name: "PulseCore", dependencies: ["CPulseDSP"], path: "Sources/PulseCore"),
-        .executableTarget(name: "PulseForMac", dependencies: ["PulseCore"], path: "Sources/PulseForMac"),
-        .executableTarget(name: "pulsetool", dependencies: ["PulseCore"], path: "Sources/pulsetool"),
-        .testTarget(name: "PulseCoreTests", dependencies: ["PulseCore"], path: "Tests/PulseCoreTests"),
+        .target(name: "EarshotCore", dependencies: ["CEarshotDSP"], path: "Sources/EarshotCore"),
+        .executableTarget(name: "Earshot", dependencies: ["EarshotCore"], path: "Sources/Earshot"),
+        .executableTarget(name: "eartool", dependencies: ["EarshotCore"], path: "Sources/eartool"),
+        .testTarget(name: "EarshotCoreTests", dependencies: ["EarshotCore"], path: "Tests/EarshotCoreTests"),
     ]
 )

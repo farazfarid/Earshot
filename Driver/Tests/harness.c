@@ -1,4 +1,4 @@
-// In-process test for PulseForMac.driver: loads the built bundle with a fake coreaudiod host
+// In-process test for Earshot.driver: loads the built bundle with a fake coreaudiod host
 // (no installation, no admin rights) and checks the object model, sample rates, volume/mute and
 // a bit-exact loopback through both pairs.
 // Build + run: scripts/test.sh
@@ -92,7 +92,7 @@ static double loopback(AudioObjectID writer, AudioObjectID reader, UInt32 ch, do
 }
 
 int main(int argc, char **argv) {
-    const char *path = argc > 1 ? argv[1] : "build/drivers/PulseForMac.driver";
+    const char *path = argc > 1 ? argv[1] : "build/drivers/Earshot.driver";
     gStorage = CFDictionaryCreateMutable(NULL, 0, &kCFTypeDictionaryKeyCallBacks, &kCFTypeDictionaryValueCallBacks);
     CFURLRef url = CFURLCreateFromFileSystemRepresentation(NULL, (const UInt8 *)path, (CFIndex)strlen(path), true);
     CFPlugInRef plugin = CFPlugInCreate(NULL, url);
@@ -112,14 +112,14 @@ int main(int argc, char **argv) {
     UInt32 devSize = getSize(kAudioObjectPlugInObject, kAudioPlugInPropertyDeviceList, kAudioObjectPropertyScopeGlobal);
     CHECK(devSize == 4 * sizeof(AudioObjectID), "plug-in publishes 4 devices (%u bytes)", devSize);
 
-    AudioObjectID out = deviceForUID("com.farazfarid.pulseformac.output");
-    AudioObjectID outBridge = deviceForUID("com.farazfarid.pulseformac.output.bridge");
-    AudioObjectID mic = deviceForUID("com.farazfarid.pulseformac.mic");
-    AudioObjectID micBridge = deviceForUID("com.farazfarid.pulseformac.mic.bridge");
+    AudioObjectID out = deviceForUID("com.farazfarid.earshot.output");
+    AudioObjectID outBridge = deviceForUID("com.farazfarid.earshot.output.bridge");
+    AudioObjectID mic = deviceForUID("com.farazfarid.earshot.mic");
+    AudioObjectID micBridge = deviceForUID("com.farazfarid.earshot.mic.bridge");
     CHECK(out && outBridge && mic && micBridge, "all four UIDs resolve");
     char name[128];
-    nameOf(out, name, sizeof name); CHECK(strcmp(name, "Pulse for Mac") == 0, "output name \"%s\"", name);
-    nameOf(mic, name, sizeof name); CHECK(strcmp(name, "Pulse for Mac Mic") == 0, "mic name \"%s\"", name);
+    nameOf(out, name, sizeof name); CHECK(strcmp(name, "Earshot") == 0, "output name \"%s\"", name);
+    nameOf(mic, name, sizeof name); CHECK(strcmp(name, "Earshot Mic") == 0, "mic name \"%s\"", name);
     UInt32 hidden = 9;
     getProp(outBridge, kAudioDevicePropertyIsHidden, 0, &hidden, 4); CHECK(hidden == 1, "output bridge is hidden");
     getProp(out, kAudioDevicePropertyIsHidden, 0, &hidden, 4); CHECK(hidden == 0, "output is visible");

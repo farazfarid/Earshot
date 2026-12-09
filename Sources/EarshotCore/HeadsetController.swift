@@ -5,16 +5,16 @@
 import AVFoundation
 import Combine
 import CoreAudio
-import CPulseDSP
+import CEarshotDSP
 import Foundation
 
-/// UIDs published by Driver/PulseDriver.c.
+/// UIDs published by Driver/EarshotDriver.c.
 public enum VirtualUIDs {
-    public static let output = "com.farazfarid.pulseformac.output"
-    public static let outputBridge = "com.farazfarid.pulseformac.output.bridge"
-    public static let mic = "com.farazfarid.pulseformac.mic"
-    public static let micBridge = "com.farazfarid.pulseformac.mic.bridge"
-    public static let prefix = "com.farazfarid.pulseformac."
+    public static let output = "com.farazfarid.earshot.output"
+    public static let outputBridge = "com.farazfarid.earshot.output.bridge"
+    public static let mic = "com.farazfarid.earshot.mic"
+    public static let micBridge = "com.farazfarid.earshot.mic.bridge"
+    public static let prefix = "com.farazfarid.earshot."
 }
 
 /// Adapter identification: CoreAudio ModelUID "PlayStation Link Adapter:054C:0ECC" (measured 2026-12-08).
@@ -77,10 +77,10 @@ public final class HeadsetController: ObservableObject {
 
     public init() {
         let model = RNNoiseModel.shared
-        engine = pf_engine_create(model.pointer, model.length)
+        engine = es_engine_create(model.pointer, model.length)
         let ctx = UnsafeMutableRawPointer(engine)
-        outBridge = Bridge(label: "headphones", ioproc: pf_out_ioproc, context: ctx)
-        micBridge = Bridge(label: "mic", ioproc: pf_mic_ioproc, context: ctx)
+        outBridge = Bridge(label: "headphones", ioproc: es_out_ioproc, context: ctx)
+        micBridge = Bridge(label: "mic", ioproc: es_mic_ioproc, context: ctx)
         mic = store.load("mic", MicPresets.calls)
         headphones = store.load("headphones", HeadphoneSettings())
         sidetone = store.load("sidetone", SidetoneSettings())
@@ -90,7 +90,7 @@ public final class HeadsetController: ObservableObject {
 
     deinit {
         outBridge.stop(); micBridge.stop()
-        pf_engine_destroy(engine)
+        es_engine_destroy(engine)
     }
 
     public var noiseSuppressionAvailable: Bool { RNNoiseModel.shared.isAvailable }
@@ -99,7 +99,7 @@ public final class HeadsetController: ObservableObject {
 
     public func start() {
         applyMic(); applyOut(); applySidetone()
-        if let v = defaults.object(forKey: "voiceDB") as? Float { pf_mic_set_voice_level(pf_engine_mic(engine), v) }
+        if let v = defaults.object(forKey: "voiceDB") as? Float { es_mic_set_voice_level(es_engine_mic(engine), v) }
         let sys = AudioHW.system
         listeners = [
             .init(sys, AudioHW.addr(kAudioHardwarePropertyDevices)) { [weak self] in self?.refresh() },
@@ -228,7 +228,7 @@ public final class HeadsetController: ObservableObject {
         // Rate change while running: both IOProcs must stop before the engine is reconfigured.
         if configuredRates != (outRate, micRate) {
             if outBridge.isRunning || micBridge.isRunning { outBridge.stop(); micBridge.stop() }
-            pf_engine_configure(engine, outRate, micRate)
+            es_engine_configure(engine, outRate, micRate)
             configuredRates = (outRate, micRate)
             applyMic(); applyOut(); applySidetone()
         }
@@ -266,17 +266,17 @@ public final class HeadsetController: ObservableObject {
     private func applyMic() {
         var p = mic.cParams(bypass: micBypass)
         if !RNNoiseModel.shared.isAvailable { p.nsOn = 0 }
-        pf_mic_set_params(pf_engine_mic(engine), &p)
+        es_mic_set_params(es_engine_mic(engine), &p)
     }
 
     private func applyOut() {
         var p = headphones.cParams(sidetone: sidetone)
-        pf_out_set_params(pf_engine_out(engine), &p)
+        es_out_set_params(es_engine_out(engine), &p)
     }
 
     private func applySidetone() {
-        pf_engine_set_sidetone_source(engine, sidetone.processed ? PF_SIDETONE_PROCESSED : PF_SIDETONE_DIRECT)
-        pf_engine_set_sidetone_enabled(engine, sidetone.enabled ? 1 : 0)
+        es_engine_set_sidetone_source(engine, sidetone.processed ? ES_SIDETONE_PROCESSED : ES_SIDETONE_DIRECT)
+        es_engine_set_sidetone_enabled(engine, sidetone.enabled ? 1 : 0)
         applyOut()
         reconcile()
     }
@@ -287,11 +287,11 @@ public final class HeadsetController: ObservableObject {
         if m.voiceDB > -49 { defaults.set(m.voiceDB, forKey: "voiceDB") }
     }
 
-    public func micMeters() -> pf_mic_meters {
-        var m = pf_mic_meters(); pf_mic_get_meters(pf_engine_mic(engine), &m); return m
+    public func micMeters() -> es_mic_meters {
+        var m = es_mic_meters(); es_mic_get_meters(es_engine_mic(engine), &m); return m
     }
-    public func outMeters() -> pf_out_meters {
-        var m = pf_out_meters(); pf_out_get_meters(pf_engine_out(engine), &m); return m
+    public func outMeters() -> es_out_meters {
+        var m = es_out_meters(); es_out_get_meters(es_engine_out(engine), &m); return m
     }
 
     // MARK: volume / mute (virtual devices own them; volume keys and System Settings use them too)
@@ -335,7 +335,7 @@ public final class HeadsetController: ObservableObject {
             if general.switchSystemSounds { AudioHW.setDefaultDevice(.system, out) }
         }
         if let m = state.virtualMic, state.adapterIn != nil { AudioHW.setDefaultDevice(.input, m) }
-        Log.info("switched defaults to Pulse for Mac")
+        Log.info("switched defaults to Earshot")
         objectWillChange.send()
     }
 
@@ -377,24 +377,24 @@ public final class HeadsetController: ObservableObject {
         let r = Recording(seconds: seconds)
         recording = r
         reconcile()
-        pf_engine_record_start(engine, r.raw, r.processed, UInt32(r.capacity))
+        es_engine_record_start(engine, r.raw, r.processed, UInt32(r.capacity))
         let started = Date()
         Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] t in
             guard let self else { t.invalidate(); return }
-            let n = Int(pf_engine_record_frames(self.engine))
+            let n = Int(es_engine_record_frames(self.engine))
             self.recordingProgress = Double(n) / Double(r.capacity)
             let timedOut = Date().timeIntervalSince(started) > seconds + 3
             guard n >= r.capacity || timedOut else { return }
             t.invalidate()
-            pf_engine_record_stop(self.engine)
-            let dir = FileManager.default.urls(for: .musicDirectory, in: .userDomainMask)[0].appendingPathComponent("Pulse for Mac", isDirectory: true)
+            es_engine_record_stop(self.engine)
+            let dir = FileManager.default.urls(for: .musicDirectory, in: .userDomainMask)[0].appendingPathComponent("Earshot", isDirectory: true)
             let stamp = { let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd HH.mm.ss"; return f.string(from: Date()) }()
             let a = dir.appendingPathComponent("\(stamp) A raw.wav"), b = dir.appendingPathComponent("\(stamp) B processed.wav")
             do {
                 guard n > 0 else { throw BridgeError.coreAudio("record (no audio from the headset mic)", -1) }
                 try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
                 // The processed take lags by the chain latency; shift it so A and B line up.
-                let lat = Int(pf_mic_latency(pf_engine_mic(self.engine)))
+                let lat = Int(es_mic_latency(es_engine_mic(self.engine)))
                 let raw = Array(UnsafeBufferPointer(start: r.raw, count: n))
                 var proc = Array(UnsafeBufferPointer(start: r.processed, count: n))
                 if lat < n { proc = Array(proc[lat...]) + [Float](repeating: 0, count: lat) }

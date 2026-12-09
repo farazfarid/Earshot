@@ -1,4 +1,4 @@
-// Pulse for Mac – Probe: liest alles aus, was CoreAudio und IOKit über den PS-Link-Adapter wissen.
+// Earshot – Probe: liest alles aus, was CoreAudio und IOKit über den PS-Link-Adapter wissen.
 // Nur lesend. Aufruf: swiftc -O -o build/probe Tools/probe.swift && build/probe [Namensfilter]
 import CoreAudio
 import Foundation
