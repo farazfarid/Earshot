@@ -55,6 +55,22 @@ The adapter stays silent until the host sends **hello**. Raw → decoded:
 Afterwards the driver sets a few adapter options (class `00`, adapter properties in group `f0`, e.g. `0c f0`
 link state, `0a f0` link record). None of these are needed for reading headset properties *(to verify on Mac)*.
 
+### macOS test 2026-12-09 (adapter B, `Tools/linkprobe.py`)
+- Without hello the adapter sends nothing on `cu.usbmodem*`.
+- Hello (`01 02 01 00`) → adapter answers `00 01 00` and `10 00` immediately. **From then on it is in
+  "driver mode": headset audio stops** until the adapter is unplugged (replugging restores plain USB audio).
+- The headset still links to the adapter on its own, but the adapter reports nothing and does not answer
+  property reads: it waits for the rest of the driver's startup.
+- So Earshot must **never send hello alone**. Either the full startup (below) or nothing.
+
+Rest of the driver startup after hello (decoded, capture 05):
+`00 18 10 10 10 10` · `20 00 00 00 52 0c f0 03 00 1a 03` · `20 00 00 00 52 0a f0 03 02 00 00` ·
+`00 1f 80` · `00 1a a1 00 00 6f` · `00 02 00 1f <record>` · `00 05 00 23 <record>` · `00 03 01 00` · `00 20`.
+`<record>` starts with the adapter's own UUID: its USB serial number byte-reversed
+(`901c3cd2-…-006f93740150` → `50 01 74 93 6f 00 00 a1 7c 04 72 98 d2 3c 1c 90`), followed by 4 more bytes
+*(guess: host or headset id)* and `4c 05` (Sony vendor id). `00 1a a1 00 00 6f` also uses serial bytes.
+Which of these turns audio back on is not known yet.
+
 ### Authentication (adapter B)
 When the PS Link app starts, it runs an exchange on adapter property `11 f0`: the host sends an EC P-256 public
 key (`30 43 04 41 04 …`) and a 30-byte value, the adapter answers with an X.509 certificate chain and ECDSA

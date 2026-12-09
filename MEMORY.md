@@ -96,3 +96,5 @@ Rohdaten: `docs/measurements/probe-2026-12-08.txt` (erzeugt mit `Tools/probe.swi
 - Mitschnitte in `captures/` (gitignored, enthalten Link-Adressen). Parser: `Tools/usbpcap.py … cobs`.
 - USBPcap + Wireshark liegen noch auf dem Ally (für Nachmessungen); später Deinstallation erklären.
 - Nächster Schritt: Adapter an den Mac, Kanal nur lesend öffnen (nur Ack-Bytes senden), dann in Earshot einbauen.
+- 2026-12-09 Mac-Test (Adapter B 054C:0FA3): Hello allein schaltet den Adapter in "Treiber-Modus" → kein Ton bis Abstecken.
+  Earshot darf nie nur Hello senden. Rest des Treiber-Starts (PROTOCOL.md) nötig; Records enthalten die USB-Seriennummer rückwärts.

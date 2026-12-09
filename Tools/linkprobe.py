@@ -12,7 +12,8 @@ from usbpcap import cobs_decode
 
 HELLO = bytes.fromhex('01 02 01 00')                       # decoded: 00 01
 ACK_PROP = bytes.fromhex('03 30 01 00')                    # decoded: 30 01
-ACK_STATUS = {0x01: bytes.fromhex('02 10 01 01 00'),       # decoded: 10 01 00
+ACK_STATUS = {0x00: bytes.fromhex('02 10 01 01 00'),       # decoded: 10 00 00
+              0x01: bytes.fromhex('03 10 01 01 00'),       # 10 01 00
               0x03: bytes.fromhex('03 10 03 01 00'),       # 10 03 00
               0x06: bytes.fromhex('03 10 06 01 00'),       # 10 06 00
               0x08: bytes.fromhex('03 10 08 01 00')}       # 10 08 00
@@ -22,7 +23,7 @@ READS = {  # decoded: 20 61 00 00 52 00 fe 03 <prop> fe 00
     'eq':      bytes.fromhex('03 20 61 01 02 52 06 fe 04 18 fe 01 01 00'),
 }
 
-port = sys.argv[1] if len(sys.argv) > 1 else (glob.glob('/dev/cu.usbmodem*') or [None])[0]
+port = sys.argv[1] if len(sys.argv) > 1 and sys.argv[1] else (glob.glob('/dev/cu.usbmodem*') or [None])[0]
 secs = float(sys.argv[2]) if len(sys.argv) > 2 else 20
 if not port: sys.exit('no /dev/cu.usbmodem* found')
 fd = os.open(port, os.O_RDWR | os.O_NOCTTY | os.O_NONBLOCK)
@@ -47,7 +48,7 @@ while time.time() < end:
         elif d[:2] == b'\x20\x20': send(ACK_PROP, 'ack')
         if d[:1] == b'\x20' and d[4:5] == b'\x10' and d[5:6] == b'\xfe':
             print('        battery: %d %%' % d[7])
-    if not sent_reads and time.time() - t0 > 2:
+    if not sent_reads and time.time() - t0 > float(os.environ.get('READ_AT', 2)):
         sent_reads = True
         for k, v in READS.items(): send(v, 'read ' + k); time.sleep(0.05)
 os.close(fd)
