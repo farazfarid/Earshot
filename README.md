@@ -49,7 +49,12 @@ devices in front of the adapter and does the work in software.
 - Rebuilds the audio path after sleep/wake
 - No network access, no telemetry
 
-**Not yet:** headset buttons and battery level. The adapter's HID protocol is undocumented; see [PROTOCOL.md](PROTOCOL.md).
+**Headset control** (through the adapter's control channel, protocol in [PROTOCOL.md](PROTOCOL.md))
+- Battery level in the menu bar
+- Hardware mic mute, in sync with the headset's mute button and ⌥⌘M
+- Headset volume and the headset's own zero-latency sidetone
+- Headset EQ: Standard, Bass Boost, Shooter and the three Audio Modes, with a 5-band editor (−6…+6 dB)
+  for the Audio Modes. The EQ is stored in the headset and works on every device.
 
 ## Mic quality
 Measured with synthetic scenes (TTS voice + noise) through the real C chain. Voice − pause = audible SNR, higher is better:

@@ -37,7 +37,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ note: Notification) {
-        controller.start()
+        controller.start(headsetLink: !CommandLine.arguments.contains("--snapshot"))
         insights.start(controller)
         updateHotkey()
         NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
@@ -55,7 +55,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         popover.behavior = .transient
         popover.animates = true
         popover.contentViewController = NSHostingController(rootView: PopoverView(openSettings: { [weak self] tab in self?.openSettings(tab: tab) })
-            .environmentObject(controller).environmentObject(hid).environmentObject(insights))
+            .environmentObject(controller).environmentObject(hid).environmentObject(insights).environmentObject(controller.link))
 
         if !CommandLine.arguments.contains("--snapshot") && DriverInstaller.updateAvailable {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.offerDriverUpdate() }
@@ -134,7 +134,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let nav = SettingsNavigation.shared
         nav.tab = tab
         settingsWindow?.contentViewController = NSHostingController(rootView: SettingsView()
-            .environmentObject(controller).environmentObject(hid).environmentObject(nav).environmentObject(insights))
+            .environmentObject(controller).environmentObject(hid).environmentObject(nav).environmentObject(insights).environmentObject(controller.link))
         settingsWindow?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
@@ -145,7 +145,7 @@ extension AppDelegate {
     func snapshot(to dir: URL) {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         func render<V: View>(_ view: V, _ size: NSSize, _ name: String) {
-            let host = NSHostingView(rootView: view.environmentObject(controller).environmentObject(hid).environmentObject(SettingsNavigation.shared).environmentObject(insights))
+            let host = NSHostingView(rootView: view.environmentObject(controller).environmentObject(hid).environmentObject(SettingsNavigation.shared).environmentObject(insights).environmentObject(controller.link))
             var size = size
             let fit = host.fittingSize
             if fit.height > 10 && fit.height < size.height && size.width < 500 { size = NSSize(width: max(fit.width, 340), height: fit.height) }
@@ -192,7 +192,9 @@ extension AppDelegate {
             if let on { i.state = on ? .on : .off }
             return i
         }
-        let header = NSMenuItem(title: c.state.connected ? L("status.connected") : L("status.disconnected"), action: nil, keyEquivalent: "")
+        var headerTitle = c.state.connected ? L("status.connected") : L("status.disconnected")
+        if let b = c.link.headset.battery { headerTitle = (c.link.headset.name ?? headerTitle) + " · " + L("headset.battery") + " \(b) %" }
+        let header = NSMenuItem(title: headerTitle, action: nil, keyEquivalent: "")
         header.isEnabled = false
         m.addItem(header)
         m.addItem(.separator())
@@ -215,6 +217,12 @@ extension AppDelegate {
                 c.headphones.eqGainsDB = p.gains; c.headphones.eqOn = true }) }
             let eqItem = NSMenuItem(title: L("menu.eqPreset"), action: nil, keyEquivalent: ""); eqItem.submenu = eqMenu
             m.addItem(eqItem)
+            if c.link.phase == .ready {
+                let hwMenu = NSMenu()
+                for i in 0..<6 { hwMenu.addItem(item(HeadsetText.presetName(c.link, i), c.link.headset.eqPreset == i) { c.link.selectEQ(i) }) }
+                let hwItem = NSMenuItem(title: L("headset.eq"), action: nil, keyEquivalent: ""); hwItem.submenu = hwMenu
+                m.addItem(hwItem)
+            }
             if c.state.connected && (!c.isDefaultOutput || !c.isDefaultInput) {
                 m.addItem(item(L("useAsDefault")) { c.useVirtualAsDefault() })
             }

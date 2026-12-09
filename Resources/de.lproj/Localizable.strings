@@ -170,3 +170,32 @@
 "driver.updatePrompt.title" = "Earshot-Treiber aktualisieren?";
 "driver.updatePrompt.body" = "Diese Earshot-Version bringt einen neueren Audiotreiber mit. Klicke auf „Treiber aktualisieren“ und gib im macOS-Dialog dein Mac-Passwort ein. Der Ton fällt etwa 2 Sekunden aus.";
 "later" = "Später";
+
+/* Headset-Steuerung (Steuerkanal des Adapters) */
+"tab.headset" = "Headset";
+"headset.enable" = "Headset über den Adapter steuern";
+"headset.enable.help" = "Earshot meldet sich am Adapter so an wie der Windows-Treiber und zeigt Akku, Hardware-Stummschaltung, Lautstärke, Mithören und den Equalizer des Headsets. Wenn du das ausschaltest oder Earshot beendest und danach kein Ton mehr kommt: Adapter kurz aus- und wieder einstecken.";
+"headset.battery" = "Akku";
+"headset.eq" = "Headset-EQ";
+"headset.eq.custom" = "Audiomodus %d";
+"headset.eq.help" = "Der Equalizer läuft im Headset selbst und gilt für alle Geräte. Die drei Audiomodi kannst du anpassen (5 Bänder, −6 bis +6 dB). Doppelklick auf einen Regler setzt ihn auf 0.";
+"headset.eq.use" = "„%@“ verwenden";
+"headset.band.bass" = "Bass";
+"headset.band.low" = "Tief";
+"headset.band.mid" = "Mitte";
+"headset.band.high" = "Hoch";
+"headset.band.treble" = "Höhen";
+"headset.phase.off" = "Aus";
+"headset.phase.noAdapter" = "Kein Adapter gefunden";
+"headset.phase.starting" = "Verbinde mit dem Adapter …";
+"headset.phase.waiting" = "Warte auf das Headset (einschalten)";
+"headset.phase.connecting" = "Headset verbindet sich …";
+"headset.phase.ready" = "Verbunden";
+"headset.phase.failed" = "Fehler";
+"headset.failed.help" = "Der Adapter hat unerwartet geantwortet. Steck den Adapter aus und wieder ein. Wenn das öfter passiert: Einstellungen → Gerät → „Diagnose kopieren“ und als Issue melden.";
+"headset.micMute" = "Mikrofon stumm (Hardware)";
+"headset.micMute.help" = "Gleicht sich mit der Stummtaste am Headset und mit Earshots Stummschaltung (⌥⌘M, Menüleiste) ab.";
+"headset.volume" = "Headset-Lautstärke";
+"headset.sidetone" = "Mithören (Headset)";
+"headset.sidetone.help" = "Das Headset mischt dein Mikrofon selbst ins Ohr, ohne Verzögerung. Unabhängig vom Mithören in Earshot (Tab „Mithören“).";
+"off" = "Aus";

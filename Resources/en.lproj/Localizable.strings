@@ -170,3 +170,32 @@
 "driver.updatePrompt.title" = "Update the Earshot driver?";
 "driver.updatePrompt.body" = "This version of Earshot comes with a newer audio driver. Click “Update driver” and enter your Mac password in the macOS dialog. Sound stops for about 2 seconds.";
 "later" = "Later";
+
+/* Headset control (adapter control channel) */
+"tab.headset" = "Headset";
+"headset.enable" = "Control the headset through the adapter";
+"headset.enable.help" = "Earshot talks to the adapter the way the Windows driver does and shows the headset's battery, hardware mute, volume, sidetone and equalizer. If you turn this off or quit Earshot and the sound stops, unplug the adapter and plug it back in.";
+"headset.battery" = "Battery";
+"headset.eq" = "Headset EQ";
+"headset.eq.custom" = "Audio Mode %d";
+"headset.eq.help" = "The equalizer runs inside the headset and applies to every device. The three audio modes are yours to edit (5 bands, −6 to +6 dB). Double-click a slider to reset it to 0.";
+"headset.eq.use" = "Use “%@”";
+"headset.band.bass" = "Bass";
+"headset.band.low" = "Low";
+"headset.band.mid" = "Mid";
+"headset.band.high" = "High";
+"headset.band.treble" = "Treble";
+"headset.phase.off" = "Off";
+"headset.phase.noAdapter" = "No adapter found";
+"headset.phase.starting" = "Connecting to the adapter …";
+"headset.phase.waiting" = "Waiting for the headset (turn it on)";
+"headset.phase.connecting" = "Headset connecting …";
+"headset.phase.ready" = "Connected";
+"headset.phase.failed" = "Error";
+"headset.failed.help" = "The adapter answered unexpectedly. Unplug the adapter and plug it back in. If it keeps happening: Settings → Device → “Copy diagnostics” and report it as an issue.";
+"headset.micMute" = "Mute microphone (hardware)";
+"headset.micMute.help" = "Stays in sync with the headset's mute button and Earshot's mute (⌥⌘M, menu bar).";
+"headset.volume" = "Headset volume";
+"headset.sidetone" = "Sidetone (headset)";
+"headset.sidetone.help" = "The headset mixes your mic into your ears itself, with no delay. Separate from Earshot's own sidetone (Sidetone tab).";
+"off" = "Off";

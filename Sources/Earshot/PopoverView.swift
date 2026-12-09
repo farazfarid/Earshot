@@ -9,6 +9,7 @@ enum PopoverPage: String { case controls, insights }
 struct PopoverView: View {
     @EnvironmentObject var c: HeadsetController
     @EnvironmentObject var insights: Insights
+    @EnvironmentObject var link: AdapterLink
     @StateObject private var meters = MeterModel()
     @AppStorage("popoverPage") private var page = PopoverPage.controls.rawValue
     @State private var installing = false
@@ -31,6 +32,10 @@ struct PopoverView: View {
                 } else {
                     tiles
                     headphoneSection
+                    if link.phase == .ready {
+                        Divider()
+                        HeadsetPopoverSection()
+                    }
                     Divider()
                     micSection
                     if c.sidetone.enabled { sidetoneSlider }
@@ -58,6 +63,7 @@ struct PopoverView: View {
                 Text(statusLine).font(.caption).foregroundStyle(.secondary).lineLimit(2)
             }
             Spacer()
+            if let b = link.headset.battery { BatteryBadge(percent: b) }
             if (c.state.driverInstalled && c.micRunning) || preview {
                 MiniMeter(level: meters.mic.outRms).help(L("section.mic"))
             }
@@ -68,7 +74,7 @@ struct PopoverView: View {
         if preview { return L("status.connected") + " · 48 kHz" }
         if !c.state.driverInstalled { return L("status.driverMissing") }
         guard c.state.connected else { return L("status.disconnected") }
-        var s = L("status.connected")
+        var s = link.headset.name ?? L("status.connected")
         if c.adapterInfo.outRate > 0 { s += " · \(Int(c.adapterInfo.outRate / 1000)) kHz" }
         if let e = c.lastError { s = e }
         else if !c.isDefaultOutput || !c.isDefaultInput { s += " · " + L("status.notDefault") }

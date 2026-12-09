@@ -116,8 +116,13 @@ Earshot needs *(to verify on Mac)*.
 | ← accepted | `30 01 04 x0 20 00` |
 | ← value | `20 20 yy 23 <prop> fe <len> <data…>` (reply to a read, echo of a write, or a change on the headset) |
 
-`x` = `1` from the driver, `2` from the app (`yy` = `88` / `90` accordingly). Either works as sender id
-*(guess: Earshot uses `61`, like the driver)*.
+`x` = `1` from the driver, `2` from the app (`yy` = `88` / `90` accordingly).
+
+**Earshot must send writes as `61`** (tested on macOS 2026-12-09, adapter B). With `62` the adapter
+accepts the write (`30 01 04 40 20 00`) but the headset ignores it and sends no echo: `62` belongs to the
+PS Link app, which logs in first (see Authentication). With `61` the adapter answers `30 01 04 20 20 00`
+and the headset obeys: sidetone and mic mute echo their new value, an EQ preset change is silent but
+reads back correctly. EQ gains already went out as `61` on Windows.
 
 ## Properties
 | Prop | Data | Meaning |
@@ -154,11 +159,11 @@ Presets: `00` Standard (flat), `01` Bass Boost, `02` Shooter, `03`–`05` Audio 
 Exact writes seen:
 | Action | Decoded write |
 |---|---|
-| select preset | `20 62 00 00 52 18 fe 02 00 <idx>` |
+| select preset | `20 62 00 00 52 18 fe 02 00 <idx>` (Earshot: `20 61 …`) |
 | set gains of Audio Mode 1 | `20 61 00 00 52 18 fe 05 01 03 <b0> <b1> <b2>` |
-| mic mute on / off | `20 62 00 00 52 11 fe 01 01` / `… 01 00` |
-| sidetone | `20 62 00 00 52 21 fe 01 <0…0f>` |
-| volume | `20 62 00 00 52 14 fe 01 <0…0f>` |
+| mic mute on / off | `20 62 00 00 52 11 fe 01 01` / `… 01 00` (Earshot: `20 61 …`) |
+| sidetone | `20 62 00 00 52 21 fe 01 <0…0f>` (Earshot: `20 61 …`) |
+| volume | `20 62 …` from the app, `20 61 00 00 52 14 fe 01 <0…0f>` from the driver |
 
 ## What Windows does
 - **On connect** it reads props 00, 01, 10, 05, 03, 02, the EQ table, 14, 21, 1a, 16, 11, then writes volume.
@@ -167,8 +172,11 @@ Exact writes seen:
 - **Mic boom and the PS Link button** send nothing.
 - **Game/Chat balance** is not offered for the PULSE Elite.
 
-## Next steps
-1. On the Mac: find which interface owns EP 0x0B/0x8B, open it, read only, and send only the acks.
-   Check that status and property messages arrive.
-2. Earshot read-only: battery (10), mic mute (11), volume (14), sidetone (21), EQ (18).
-3. Then the exact writes above: mic mute, sidetone, volume sync, EQ preset, custom EQ.
+## Implementation (Earshot 1.0)
+`Sources/EarshotCore/LinkProtocol.swift` builds every message (tested byte for byte against capture 05 in
+`Tests/EarshotCoreTests/LinkProtocolTests.swift`); `AdapterLink.swift` opens `/dev/cu.usbmodem*` of the
+adapter, runs startup → accept headset → audio config, reads all properties and polls the battery every minute.
+`eartool link [sidetone N] [eq N] [mute 0|1] [volume N]` runs the same link from the terminal and prints all traffic.
+
+Open: adapter A (0ECC) was not tested on the Mac (its `00 1a` frame follows adapter B's rule);
+what the adapter does after Earshot quits (it stays in driver mode; replugging restores plain audio).

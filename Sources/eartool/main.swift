@@ -3,6 +3,8 @@
 //   eartool presets
 //   eartool devices                  list CoreAudio devices (incl. hidden Earshot bridges)
 //   eartool loopback                 test the installed driver: tone in → tone out on both pairs
+//   eartool link [sidetone N|volume N|eq N|mute 0/1 ...] [--wait S]
+//                                    talk to the adapter like Earshot (quit Earshot first), print the traffic
 // SPDX-License-Identifier: MIT
 import CoreAudio
 import Foundation
@@ -14,6 +16,38 @@ guard let cmd = args.first else { die("usage: eartool process <in.wav> <out.wav>
 args.removeFirst()
 
 switch cmd {
+case "link":
+    let link = AdapterLink()
+    let t0 = Date()
+    link.trace = { line in
+        if line.hasPrefix("< 30 01 00") || line.hasPrefix("> 30 01") { return }   // keep-alive acks
+        print(String(format: "%7.3f ", Date().timeIntervalSince(t0)) + line)
+    }
+    var wait = 3.0
+    if let i = args.firstIndex(of: "--wait"), i + 1 < args.count { wait = Double(args[i + 1]) ?? 3; args.removeSubrange(i...(i + 1)) }
+    var steps: [(String, Int)] = []
+    var i = 0
+    while i + 1 < args.count, let v = Int(args[i + 1]) { steps.append((args[i], v)); i += 2 }
+    link.start()
+    let deadline = Date().addingTimeInterval(20)
+    while link.phase != .ready && Date() < deadline { RunLoop.main.run(until: Date().addingTimeInterval(0.1)) }
+    guard link.phase == .ready else { die("headset not ready (\(link.phase))") }
+    RunLoop.main.run(until: Date().addingTimeInterval(2))
+    let h = link.headset
+    print("headset: \(h.name ?? "?") battery \(h.battery ?? -1) % mute \(String(describing: h.micMuted)) vol \(h.volume ?? -1) sidetone \(h.sidetone ?? -1) eq \(h.eqPreset ?? -1)")
+    for (what, v) in steps {
+        print("--- \(what) \(v)")
+        switch what {
+        case "sidetone": link.setSidetone(v)
+        case "volume": link.setVolume(v)
+        case "eq": link.selectEQ(v)
+        case "mute": link.setMicMuted(v != 0)
+        default: die("unknown step \(what)")
+        }
+        RunLoop.main.run(until: Date().addingTimeInterval(wait))
+    }
+    let e = link.headset
+    print("after: mute \(String(describing: e.micMuted)) vol \(e.volume ?? -1) sidetone \(e.sidetone ?? -1) eq \(e.eqPreset ?? -1)")
 case "presets":
     for p in MicPresets.all { print(p.id) }
 case "process":

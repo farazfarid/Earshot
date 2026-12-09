@@ -66,6 +66,9 @@ public final class HeadsetController: ObservableObject {
     public var meterClients = 0 { didSet { if oldValue != meterClients { reconcile() } } }
 
     public let engine: OpaquePointer
+    /// Control channel of the adapter: battery, hardware mic mute, volume, sidetone and EQ of the headset.
+    public let link = AdapterLink()
+    private var linkSubs: Set<AnyCancellable> = []
     private let outBridge: Bridge
     private let micBridge: Bridge
     private let store = SettingsStore()
@@ -97,7 +100,8 @@ public final class HeadsetController: ObservableObject {
 
     // MARK: lifecycle
 
-    public func start() {
+    /// `headsetLink: false` keeps the adapter's control channel closed (snapshot mode, tests).
+    public func start(headsetLink: Bool = true) {
         applyMic(); applyOut(); applySidetone()
         if let v = defaults.object(forKey: "voiceDB") as? Float { es_mic_set_voice_level(es_engine_mic(engine), v) }
         let sys = AudioHW.system
@@ -110,9 +114,18 @@ public final class HeadsetController: ObservableObject {
         refresh(initial: true)
         voiceTimer = Timer.scheduledTimer(withTimeInterval: 15, repeats: true) { [weak self] _ in self?.saveVoiceLevel() }
         requestMicPermission()
+        // The headset's mute button mutes Earshot's mic too (menu bar icon, apps), and the other way round.
+        link.micMuteFromHeadset.sink { [weak self] m in
+            guard let self, m != self.micMuted else { return }
+            self.setMicMuted(m)
+        }.store(in: &linkSubs)
+        guard headsetLink else { link.enabled = false; return }
+        link.enabled = UserDefaults.standard.object(forKey: "headsetControl") as? Bool ?? true
+        link.start()
     }
 
     public func shutdown() {
+        link.stop()
         saveVoiceLevel()
         outBridge.stop(); micBridge.stop()
         // Without the bridge the virtual devices are silent: hand the audio back to the adapter.
@@ -304,6 +317,7 @@ public final class HeadsetController: ObservableObject {
         if let d = state.virtualMic {
             micVolume = AudioHW.volume(d, input: true) ?? micVolume
             micMuted = AudioHW.isMuted(d, input: true)
+            if let hw = link.headset.micMuted, hw != micMuted { link.setMicMuted(micMuted) }
         }
     }
 

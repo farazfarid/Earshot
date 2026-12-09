@@ -86,8 +86,7 @@ Rohdaten: `docs/measurements/probe-2026-12-08.txt` (erzeugt mit `Tools/probe.swi
 - Name „Pulse“ ist ein Sony-Produktname → Markenrisiko für Repo/Landingpage/Product Hunt mit Founder klären.
 - Developer-ID-Signatur/Notarisierung: nur nach Rückfrage (aktuell ad-hoc).
 - Landingpage (`site/`) und Product Hunt: später.
-- HID-Tasten/Akku: Protokoll unbekannt (Phase 3, Mitschnitt auf dem ROG Ally). Passiver Mac-Mitschnitt:
-  `build/hid-capture-mac.txt`.
+- HID-Tasten/Akku: gelöst über den Bulk-Steuerkanal (siehe Phase 3 und 1.0.0).
 
 ## Phase 3 – Protokoll entschlüsselt (2026-12-09)
 - Steuerkanal ist NICHT HID, sondern Bulk EP 0x0B/0x8B (vermutlich CDC-Interface 5, auf dem Mac `cu.usbmodem*`), COBS-kodiert.
@@ -103,3 +102,14 @@ Rohdaten: `docs/measurements/probe-2026-12-08.txt` (erzeugt mit `Tools/probe.swi
 - 2026-12-09 Test 3: eigene zufällige Host-Bytes funktionieren genauso → Earshot kann jeden Adapter selbst steuern
   (Adapter-ID = USB-Seriennummer rückwärts, Host-ID selbst erzeugt, Headset-Adresse/Codec aus den Adapter-Meldungen).
   Nächster Schritt: AdapterLink in EarshotCore (Serial-Port, COBS, Zustandsautomat) + UI (Akku, Mute, Sidetone, EQ).
+
+## 1.0.0 – Headset-Steuerung (2026-12-09)
+- `AdapterLink` (EarshotCore) öffnet `/dev/cu.usbmodem*` des Adapters (IOKit: VID 054C, PID 0ECC/0FA3), schickt
+  Start → Headset annehmen → Audio-Konfiguration, liest alle Werte, Akku jede Minute. `LinkProtocol.swift` = reine Funktionen,
+  Test vergleicht Byte für Byte mit Mitschnitt 05. Host-ID: 4 Zufallsbytes, einmal pro Mac in UserDefaults `linkHostID`.
+- WICHTIG: Schreibbefehle mit Sender `61` (Treiber). `62` (PS-Link-App) nimmt der Adapter an, das Headset ignoriert ihn
+  (braucht den App-Login). Founder hat `61` für Preset/Sidetone/Mute freigegeben, live getestet: alles geht.
+- EQ-Preset-Wechsel meldet das Headset nicht zurück → App setzt die Anzeige selbst.
+- Mute ist zweiseitig synchron (Headset-Taste ↔ virtuelles Mic ↔ ⌥⌘M).
+- Diagnose: `eartool link [sidetone N] [eq N] [mute 0|1] [volume N]` (Earshot vorher beenden, Port ist exklusiv).
+- Offen: Adapter A (0ECC) nicht live getestet; Verhalten nach Beenden von Earshot (Adapter bleibt im Treiber-Modus, Abstecken hilft).

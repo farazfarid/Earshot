@@ -6,12 +6,13 @@ import EarshotCore
 import SwiftUI
 
 enum SettingsTab: String, CaseIterable, Identifiable {
-    case general, headphones, mic, sidetone, device, about
+    case general, headset, headphones, mic, sidetone, device, about
     var id: String { rawValue }
     var title: String { L("tab.\(rawValue)") }
     var icon: String {
         switch self {
         case .general: return "gearshape"
+        case .headset: return "headphones.circle"
         case .headphones: return "headphones"
         case .mic: return "mic"
         case .sidetone: return "ear"
@@ -39,6 +40,7 @@ struct SettingsView: View {
                 Group {
                     switch nav.tab {
                     case .general: GeneralPane()
+                    case .headset: HeadsetPane()
                     case .headphones: HeadphonesPane()
                     case .mic: MicPane()
                     case .sidetone: SidetonePane()
@@ -199,6 +201,8 @@ struct HeadphonesPane: View {
 struct VerticalSlider: View {
     @Binding var value: Float
     let range: ClosedRange<Float>
+    var onEnd: (() -> Void)? = nil
+    var onReset: (() -> Void)? = nil
     var body: some View {
         GeometryReader { g in
             let h = g.size.height
@@ -213,12 +217,12 @@ struct VerticalSlider: View {
             .gesture(DragGesture(minimumDistance: 0).onChanged { v in
                 let f = Float(1 - max(0, min(1, v.location.y / h)))
                 value = range.lowerBound + f * (range.upperBound - range.lowerBound)
-            })
-            .onTapGesture(count: 2) { value = 0 }
+            }.onEnded { _ in onEnd?() })
+            .onTapGesture(count: 2) { if let onReset { onReset() } else { value = 0 } }
         }
         .accessibilityElement()
         .accessibilityValue(Text(String(format: "%.1f dB", value)))
-        .accessibilityAdjustableAction { dir in value = min(range.upperBound, max(range.lowerBound, value + (dir == .increment ? 1 : -1))) }
+        .accessibilityAdjustableAction { dir in value = min(range.upperBound, max(range.lowerBound, value + (dir == .increment ? 1 : -1))); onEnd?() }
     }
 }
 
