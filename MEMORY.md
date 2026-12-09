@@ -114,9 +114,12 @@ Rohdaten: `docs/measurements/probe-2026-12-08.txt` (erzeugt mit `Tools/probe.swi
 - Diagnose: `eartool link [sidetone N] [eq N] [mute 0|1] [volume N]` (Earshot vorher beenden, Port ist exklusiv).
 - Offen: Adapter A (0ECC) nicht live getestet; Verhalten nach Beenden von Earshot (Adapter bleibt im Treiber-Modus, Abstecken hilft).
 
-## 1.1.0 – Auto-Updater, neues Icon, neue Website (2026-12-09, NICHT gepusht)
-- Founder: Push nach GitHub erst ~18 h später auf seine Ansage. Dann: `VERSION=1.1.0 scripts/publish.sh docs/releases/1.1.0.md`
-  (Remote `origin` fehlt noch: vorher Repo farazfarid/Earshot anlegen/verknüpfen). Danach Website auf Coolify.
+## 1.1.0 – Auto-Updater, neues Icon, neue Website (2026-12-09, veröffentlicht)
+- Founder 2026-12-09: bleibt Open Source (MIT), kein Bezahlmodell. Repo public: github.com/farazfarid/Earshot,
+  Release v1.1.0 mit `Earshot.dmg` (per `scripts/publish.sh`).
+- Website live: https://earshot.farazfarid.com – Coolify-App `earshot-site` (UUID in `.coolify-app`), Projekt „LuminaX Websites“,
+  öffentliches Repo, Dockerfile in `/site`. Kein Webhook: nach Site-Änderungen Deploy per API anstoßen
+  (`ssh root@169.58.117.132` → `POST localhost:8000/api/v1/deploy?uuid=<.coolify-app>`). DNS: Cloudflare A earshot → 169.58.117.132, Proxy an.
 - Updater: `UpdateCheck.swift` (Core, getestet) + `Updater.swift` (App). Einmal täglich GitHub `releases/latest`, Asset `*.dmg`.
   Installiert nur bei Team-ID 96J652ZM6T, `codesign --verify --deep --strict`, spctl „Notarized Developer ID“, gleicher Bundle-ID
   und Version; nur in /Applications oder ~/Applications; nie während das Mic benutzt wird; danach Neustart.
