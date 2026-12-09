@@ -6,3 +6,5 @@ xcuserdata/
 .DS_Store
 # Test recordings and synthetic TTS samples stay local (macOS voices are not ours to redistribute).
 docs/samples/*.wav
+# Raw USB captures (contain link addresses of real devices)
+captures/
