@@ -8,3 +8,6 @@ xcuserdata/
 docs/samples/*.wav
 # Raw USB captures (contain link addresses of real devices)
 captures/
+
+# Local agent/editor config
+.claude/
