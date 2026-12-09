@@ -86,7 +86,10 @@ Connect sequence (decoded), host → adapter:
 
 `<host record>` = adapter UUID (USB serial, byte-reversed, 16 bytes) + **4 host bytes** + `00 00 4c 05 …`.
 The 4 host bytes differ per adapter (A: `65 d1 ef 37`, B: `9f dd 17 d6`), are only ever sent by the host,
-and are not CRC32/MD5/SHA of the UUID. Open question: generated and stored by the Windows driver, or derived.
+are not stored in the Windows registry and are no common checksum of the serial.
+**macOS test 3 (2026-12-09): replacing them with random bytes (`c8 a6 4f 8c`, no zero byte) works the same**:
+audio stays on, battery/name/EQ answer. So the host bytes are a free host id: Earshot generates one per Mac
+(non-zero bytes) and keeps it.
 The headset address (`e4 54 39 87`) comes from the `10 01` announcement; the codec bytes from `18 82 03`.
 
 ### Authentication (adapter B)

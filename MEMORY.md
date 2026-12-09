@@ -100,3 +100,6 @@ Rohdaten: `docs/measurements/probe-2026-12-08.txt` (erzeugt mit `Tools/probe.swi
   Earshot darf nie nur Hello senden. Rest des Treiber-Starts (PROTOCOL.md) nötig; Records enthalten die USB-Seriennummer rückwärts.
 - 2026-12-09 DURCHBRUCH: Mac spielt den kompletten Windows-Treiber nach (linkprobe mit STARTUP/CONNECT_A/CONNECT_B) → Ton läuft weiter,
   Akku 71 %, Name, EQ gelesen. Offen: 4 "Host-Bytes" im Record (pro Adapter verschieden) – woher? Für andere Nutzer nötig.
+- 2026-12-09 Test 3: eigene zufällige Host-Bytes funktionieren genauso → Earshot kann jeden Adapter selbst steuern
+  (Adapter-ID = USB-Seriennummer rückwärts, Host-ID selbst erzeugt, Headset-Adresse/Codec aus den Adapter-Meldungen).
+  Nächster Schritt: AdapterLink in EarshotCore (Serial-Port, COBS, Zustandsautomat) + UI (Akku, Mute, Sidetone, EQ).
