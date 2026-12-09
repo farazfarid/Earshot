@@ -88,3 +88,11 @@ Rohdaten: `docs/measurements/probe-2026-12-08.txt` (erzeugt mit `Tools/probe.swi
 - Landingpage (`site/`) und Product Hunt: später.
 - HID-Tasten/Akku: Protokoll unbekannt (Phase 3, Mitschnitt auf dem ROG Ally). Passiver Mac-Mitschnitt:
   `build/hid-capture-mac.txt`.
+
+## Phase 3 – Protokoll entschlüsselt (2026-12-09)
+- Steuerkanal ist NICHT HID, sondern Bulk EP 0x0B/0x8B (vermutlich CDC-Interface 5, auf dem Mac `cu.usbmodem*`), COBS-kodiert.
+- Entschlüsselt: Akku (Prop 10, Prozent), Mic-Mute (11), Tasten (12), Lautstärke (14, 0–15), Sidetone (21, 0–15),
+  EQ (18: Presets + 5 Bänder −6…+6 als 4-Bit-Nibbles). Details in PROTOCOL.md.
+- Mitschnitte in `captures/` (gitignored, enthalten Link-Adressen). Parser: `Tools/usbpcap.py … cobs`.
+- USBPcap + Wireshark liegen noch auf dem Ally (für Nachmessungen); später Deinstallation erklären.
+- Nächster Schritt: Adapter an den Mac, Kanal nur lesend öffnen (nur Ack-Bytes senden), dann in Earshot einbauen.
