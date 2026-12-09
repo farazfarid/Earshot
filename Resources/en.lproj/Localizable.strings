@@ -221,3 +221,28 @@
 "update.install" = "Install and Relaunch";
 "update.download" = "Open Download";
 "update.skip" = "Skip This Version";
+
+/* Redesign */
+"general.section.behavior" = "Behavior";
+"general.section.performance" = "Performance";
+"general.section.mute" = "Mute";
+"general.muteHotkey.short" = "Mute the mic with a shortcut";
+"tab.general.subtitle" = "Behavior, driver and updates";
+"tab.headset.subtitle" = "Battery, mute button and EQ inside the headset";
+"tab.headphones.subtitle" = "Equalizer and playback on the Mac";
+"tab.mic.subtitle" = "The processing chain for your voice";
+"tab.sidetone.subtitle" = "Hear your own voice in your ears";
+"tab.device.subtitle" = "Adapter, formats and diagnostics";
+"tab.about.subtitle" = "Version, license and credits";
+"eq.section" = "Equalizer";
+"headphones.section.playback" = "Playback";
+"mic.section.levels" = "Sound";
+"mic.section.test" = "Test recording";
+"mic.section.chain" = "Processing chain";
+"ab.title" = "Compare A/B";
+"test.start" = "Record";
+"device.section.status" = "Status";
+"headset.section.controls" = "Controls";
+"headset.eq.active" = "Active preset";
+"about.website" = "Website";
+"hotkey.short" = "mute mic";

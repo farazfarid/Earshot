@@ -23,29 +23,24 @@ struct PopoverView: View {
             if !c.state.driverInstalled && !preview {
                 driverMissing
             } else {
-                Picker("", selection: $page) {
-                    Text(L("page.controls")).tag(PopoverPage.controls.rawValue)
-                    Text(L("page.insights")).tag(PopoverPage.insights.rawValue)
-                }.pickerStyle(.segmented).labelsHidden()
+                Segmented(selection: $page, options: [
+                    (PopoverPage.controls.rawValue, L("page.controls"), "slider.horizontal.3"),
+                    (PopoverPage.insights.rawValue, L("page.insights"), "chart.bar.xaxis"),
+                ])
                 if page == PopoverPage.insights.rawValue {
                     InsightsView()
                 } else {
                     tiles
                     headphoneSection
-                    if link.phase == .ready {
-                        Divider()
-                        HeadsetPopoverSection()
-                    }
-                    Divider()
+                    if link.phase == .ready { HeadsetPopoverSection() }
                     micSection
-                    if c.sidetone.enabled { sidetoneSlider }
                 }
             }
-            Divider()
             footer
         }
         .padding(14)
         .frame(width: 340)
+        .tint(Theme.ink)
         .onAppear { meters.start(c) }
         .onDisappear { meters.stop() }
     }
@@ -54,15 +49,15 @@ struct PopoverView: View {
 
     private var header: some View {
         HStack(spacing: 10) {
-            ZStack(alignment: .bottomTrailing) {
-                Image(systemName: "headphones").font(.system(size: 22))
-                Circle().fill(c.state.connected ? Color.green : Color.secondary.opacity(0.5)).frame(width: 8, height: 8)
+            Image(nsImage: NSApp.applicationIconImage).resizable().interpolation(.high).frame(width: 34, height: 34)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Earshot").font(.system(size: 14, weight: .semibold)).tracking(-0.2)
+                HStack(spacing: 5) {
+                    StatusDot(on: (c.state.connected && c.state.driverInstalled) || preview)
+                    Text(statusLine).font(.system(size: 11.5)).foregroundStyle(Theme.secondary).lineLimit(1)
+                }
             }
-            VStack(alignment: .leading, spacing: 1) {
-                Text("Earshot").font(.headline)
-                Text(statusLine).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-            }
-            Spacer()
+            Spacer(minLength: 4)
             if let b = link.headset.battery { BatteryBadge(percent: b) }
             if (c.state.driverInstalled && c.micRunning) || preview {
                 MiniMeter(level: meters.mic.outRms).help(L("section.mic"))
@@ -82,15 +77,20 @@ struct PopoverView: View {
     }
 
     private var driverMissing: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(L("driver.missing.title")).font(.subheadline.weight(.semibold))
-            Text(L("driver.missing.body")).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            HStack {
-                Button(installing ? L("driver.installing") : L("driver.install")) { install() }
-                    .buttonStyle(.borderedProminent).disabled(installing)
-                if installing { ProgressView().controlSize(.small) }
+        Card(padding: 14) {
+            HStack(alignment: .top, spacing: 12) {
+                IconChip(systemImage: "puzzlepiece.extension", tone: .yellow, size: 30)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(L("driver.missing.title")).font(.system(size: 13, weight: .semibold))
+                    Text(L("driver.missing.body")).font(.system(size: 11.5)).foregroundStyle(Theme.secondary).fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: 8) {
+                        Button(installing ? L("driver.installing") : L("driver.install")) { install() }
+                            .buttonStyle(.ink).disabled(installing)
+                        if installing { ProgressView().controlSize(.small) }
+                    }.padding(.top, 2)
+                    if let e = installError { Text(e).font(.caption).foregroundStyle(Theme.warn).fixedSize(horizontal: false, vertical: true) }
+                }
             }
-            if let e = installError { Text(e).font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true) }
         }
     }
 
@@ -109,9 +109,9 @@ struct PopoverView: View {
     // MARK: quick settings
 
     private var tiles: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
+        HStack(spacing: 8) {
             QuickTile(title: c.micMuted ? L("tile.micOff") : L("tile.micOn"), systemImage: c.micMuted ? "mic.slash.fill" : "mic.fill",
-                      on: !c.micMuted, tint: c.micMuted ? .red : .accentColor, help: L("tile.mic.help")) { c.setMicMuted(!c.micMuted) }
+                      on: !c.micMuted, alert: c.micMuted, help: L("tile.mic.help")) { c.setMicMuted(!c.micMuted) }
             QuickTile(title: L("tile.noise"), systemImage: "waveform.badge.minus", on: c.mic.nsOn && !c.micBypass,
                       help: L("mic.noiseSuppression")) { c.mic.nsOn.toggle() }
                 .disabled(!c.noiseSuppressionAvailable)
@@ -121,22 +121,28 @@ struct PopoverView: View {
     }
 
     private var headphoneSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
+        PopCard(title: L("section.headphones")) {
+            PopRow {
                 Button { c.setHeadphoneMuted(!c.headphoneMuted) } label: {
-                    Image(systemName: c.headphoneMuted ? "speaker.slash.fill" : "speaker.wave.2.fill").frame(width: 18)
-                }.buttonStyle(.borderless).help(L("mute"))
+                    IconChip(systemImage: c.headphoneMuted ? "speaker.slash.fill" : "speaker.wave.2.fill", tone: c.headphoneMuted ? .red : .green, size: 24)
+                }.buttonStyle(.plain).help(L("mute"))
                 Slider(value: Binding(get: { Double(c.headphoneVolume) }, set: { c.setHeadphoneVolume(Float($0)) }), in: 0...1)
-                Text("\(Int((c.headphoneVolume * 100).rounded())) %").monospacedDigit().frame(width: 40, alignment: .trailing).foregroundStyle(.secondary)
+                ValueText("\(Int((c.headphoneVolume * 100).rounded())) %")
             }
-            HStack {
-                Text(L("eq")).foregroundStyle(.secondary).frame(width: 52, alignment: .leading)
-                Picker("", selection: eqPresetBinding) {
-                    ForEach(EQPresets.all) { Text(L($0.nameKey)).tag($0.id) }
-                    if EQPresets.id(for: c.headphones.eqGainsDB) == nil { Text(L("preset.custom")).tag("custom") }
-                }.labelsHidden().disabled(!c.headphones.eqOn)
+            Hairline(inset: 48)
+            PopRow {
+                IconChip(systemImage: "slider.vertical.3", tone: .green, size: 24)
+                Text(L("eq")).font(.system(size: 12.5))
+                Spacer()
+                ChoiceMenu(selection: eqPresetBinding, options: eqOptions).disabled(!c.headphones.eqOn)
             }
         }
+    }
+
+    private var eqOptions: [(String, String)] {
+        var o = EQPresets.all.map { ($0.id, L($0.nameKey)) }
+        if EQPresets.id(for: c.headphones.eqGainsDB) == nil { o.append(("custom", L("preset.custom"))) }
+        return o
     }
 
     private var eqPresetBinding: Binding<String> {
@@ -145,31 +151,47 @@ struct PopoverView: View {
     }
 
     private var micSection: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        PopCard(title: L("section.mic")) {
             if c.micPermission == .denied {
-                Text(L("mic.permissionDenied")).font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+                Text(L("mic.permissionDenied")).font(.caption).foregroundStyle(Theme.warn).fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 12).padding(.top, 10)
             }
-            HStack {
-                Image(systemName: "mic").foregroundStyle(.secondary).frame(width: 18)
-                Slider(value: Binding(get: { Double(c.micVolume) }, set: { c.setMicVolume(Float($0)) }), in: 0...1)
-                Text("\(Int((c.micVolume * 100).rounded())) %").monospacedDigit().frame(width: 40, alignment: .trailing).foregroundStyle(.secondary)
+            PopRow {
+                IconChip(systemImage: c.micMuted ? "mic.slash.fill" : "mic.fill", tone: c.micMuted ? .red : .yellow, size: 24)
+                VStack(spacing: 5) {
+                    Slider(value: Binding(get: { Double(c.micVolume) }, set: { c.setMicVolume(Float($0)) }), in: 0...1)
+                    LevelMeter(rms: meters.mic.outRms, peak: meters.mic.outPeak, height: 4)
+                }
+                ValueText("\(Int((c.micVolume * 100).rounded())) %")
             }
-            LevelMeter(rms: meters.mic.outRms, peak: meters.mic.outPeak)
-            HStack {
-                Text(L("preset")).foregroundStyle(.secondary).frame(width: 52, alignment: .leading)
-                Picker("", selection: micPresetBinding) {
-                    ForEach(MicPresets.all) { Text(L($0.nameKey)).tag($0.id) }
-                    if MicPresets.id(for: c.mic) == nil { Text(L("preset.custom")).tag("custom") }
-                }.labelsHidden()
+            Hairline(inset: 48)
+            PopRow {
+                IconChip(systemImage: "wand.and.stars", tone: .yellow, size: 24)
+                Text(L("preset")).font(.system(size: 12.5))
+                Spacer()
+                ChoiceMenu(selection: micPresetBinding, options: micOptions)
             }
-            HStack {
-                Text("A/B").foregroundStyle(.secondary).frame(width: 52, alignment: .leading)
-                Picker("", selection: $c.micBypass) {
-                    Text(L("ab.original")).tag(true)
-                    Text(L("ab.processed")).tag(false)
-                }.pickerStyle(.segmented).labelsHidden().help(L("ab.help"))
+            Hairline(inset: 48)
+            PopRow {
+                IconChip(systemImage: "arrow.left.arrow.right", tone: .yellow, size: 24)
+                Segmented(selection: $c.micBypass, options: [(true, L("ab.original"), nil), (false, L("ab.processed"), nil)])
+                    .help(L("ab.help"))
+            }
+            if c.sidetone.enabled {
+                Hairline(inset: 48)
+                PopRow {
+                    IconChip(systemImage: "ear", tone: .purple, size: 24).help(L("section.sidetone"))
+                    Slider(value: Binding(get: { Double(c.sidetone.gainDB) }, set: { c.sidetone.gainDB = Float($0.rounded()) }), in: -40...6)
+                    ValueText(String(format: "%.0f dB", c.sidetone.gainDB))
+                }
             }
         }
+    }
+
+    private var micOptions: [(String, String)] {
+        var o = MicPresets.all.map { ($0.id, L($0.nameKey)) }
+        if MicPresets.id(for: c.mic) == nil { o.append(("custom", L("preset.custom"))) }
+        return o
     }
 
     private var micPresetBinding: Binding<String> {
@@ -177,57 +199,82 @@ struct PopoverView: View {
                 set: { id in if let p = MicPresets.all.first(where: { $0.id == id }) { c.mic = p.settings } })
     }
 
-    private var sidetoneSlider: some View {
-        HStack {
-            Image(systemName: "ear").foregroundStyle(.secondary).frame(width: 18).help(L("section.sidetone"))
-            Slider(value: Binding(get: { Double(c.sidetone.gainDB) }, set: { c.sidetone.gainDB = Float($0.rounded()) }), in: -40...6)
-            Text(String(format: "%.0f dB", c.sidetone.gainDB)).monospacedDigit().frame(width: 48, alignment: .trailing).foregroundStyle(.secondary)
-        }
-    }
-
     private var footer: some View {
-        HStack {
+        HStack(spacing: 6) {
             if c.state.connected && c.state.driverInstalled && (!c.isDefaultOutput || !c.isDefaultInput) {
-                Button(L("useAsDefault")) { c.useVirtualAsDefault() }
+                Button(L("useAsDefault")) { c.useVirtualAsDefault() }.buttonStyle(.ink)
             } else if c.state.driverInstalled || preview {
-                Text(L("hotkey.hint", Hotkey.micMuteDisplay)).font(.caption).foregroundStyle(.secondary)
+                HStack(spacing: 3) { ForEach(Hotkey.micMuteKeys, id: \.self) { KeyCap(key: $0) } }
+                Text(L("hotkey.short")).font(.system(size: 11)).foregroundStyle(Theme.secondary)
             }
             Spacer()
-            Button { openSettings(.general) } label: { Image(systemName: "gearshape") }.help(L("settings.title"))
-            Button { NSApp.terminate(nil) } label: { Image(systemName: "power") }.help(L("quit"))
+            IconButton(systemImage: "gearshape", help: L("settings.title")) { openSettings(.general) }
+            IconButton(systemImage: "power", help: L("quit")) { NSApp.terminate(nil) }
         }
-        .buttonStyle(.borderless)
+        .padding(.top, 2)
     }
 }
 
-/// Control Center–style toggle tile.
+/// Card with an eyebrow title, used for each popover section.
+struct PopCard<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: Content
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Eyebrow(text: title).padding(.leading, 2)
+            Card { content }
+        }
+    }
+}
+
+struct PopRow<Content: View>: View {
+    @ViewBuilder let content: Content
+    var body: some View {
+        HStack(spacing: 12) { content }.padding(.horizontal, 12).padding(.vertical, 8)
+    }
+}
+
+struct ValueText: View {
+    let text: String
+    init(_ text: String) { self.text = text }
+    var body: some View {
+        Text(text).font(.system(size: 11.5).monospacedDigit()).foregroundStyle(Theme.secondary).frame(width: 40, alignment: .trailing)
+    }
+}
+
+/// Toggle tile: ink when on, quiet card when off, red when the mic is muted.
 struct QuickTile: View {
     let title: String
     let systemImage: String
     let on: Bool
-    var tint: Color = .accentColor
+    var alert = false
     var help: String = ""
     let action: () -> Void
     @Environment(\.isEnabled) private var enabled
+    @State private var hover = false
 
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 5) {
-                ZStack {
-                    Circle().fill(on ? tint : Color.primary.opacity(0.1))
-                    Image(systemName: systemImage).font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(on ? Color.white : Color.primary)
-                }.frame(width: 34, height: 34)
-                Text(title).font(.caption2).lineLimit(1).minimumScaleFactor(0.8).foregroundStyle(.primary)
+            VStack(alignment: .leading, spacing: 8) {
+                Image(systemName: systemImage).font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(alert ? Tone.red.glyph : on ? Theme.onInk : Color.primary)
+                    .frame(height: 16)
+                Text(title).font(.system(size: 11, weight: .medium)).lineLimit(1).minimumScaleFactor(0.8)
+                    .foregroundStyle(alert ? Tone.red.glyph : on ? Theme.onInk.opacity(0.85) : Theme.secondary)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 6)
-            .background(RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(0.04)))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 10).padding(.vertical, 9)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .fill(alert ? Tone.red.fill : on ? Theme.ink : Theme.card))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous)
+                .strokeBorder(on && !alert ? .clear : Theme.line))
+            .brightness(hover && on && !alert ? 0.06 : 0)
             .contentShape(Rectangle())
             .opacity(enabled ? 1 : 0.4)
         }
         .buttonStyle(.plain)
         .help(help)
+        .onHover { hover = $0 }
         .accessibilityAddTraits(on ? .isSelected : [])
         .animation(.easeOut(duration: 0.15), value: on)
     }
@@ -241,7 +288,7 @@ struct MiniMeter: View {
         let lit = Int(max(0, min(5, (db + 60) / 10)))
         HStack(alignment: .bottom, spacing: 2) {
             ForEach(0..<5, id: \.self) { i in
-                RoundedRectangle(cornerRadius: 1).fill(i < lit ? Color.green : Color.primary.opacity(0.15))
+                RoundedRectangle(cornerRadius: 1).fill(i < lit ? Theme.live : Theme.line)
                     .frame(width: 3, height: CGFloat(5 + i * 3))
             }
         }
@@ -257,28 +304,32 @@ struct InsightsView: View {
     var body: some View {
         let t = insights.today
         VStack(alignment: .leading, spacing: 10) {
-            Text(L("insights.today")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Eyebrow(text: L("insights.today"))
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible()), GridItem(.flexible())], spacing: 8) {
-                StatCard(title: L("insights.listening"), value: duration(t.listenSeconds), systemImage: "headphones")
+                StatCard(title: L("insights.listening"), value: duration(t.listenSeconds), systemImage: "headphones", tone: .green)
                 StatCard(title: L("insights.level"), value: t.listenLevelDB.map { String(format: "%.0f dBFS", $0) } ?? "–",
-                         systemImage: "speaker.wave.2", help: L("insights.level.help"))
+                         systemImage: "speaker.wave.2", tone: .green, help: L("insights.level.help"))
                 StatCard(title: L("insights.loud"), value: t.listenSeconds > 60 ? "\(Int((t.loudShare * 100).rounded())) %" : "–",
-                         systemImage: "exclamationmark.triangle", help: L("insights.loud.help"),
+                         systemImage: "exclamationmark.triangle", tone: .green, help: L("insights.loud.help"),
                          warn: t.listenSeconds > 600 && t.loudShare > 0.25)
-                StatCard(title: L("insights.talking"), value: duration(t.talkSeconds), systemImage: "waveform")
+                StatCard(title: L("insights.talking"), value: duration(t.talkSeconds), systemImage: "waveform", tone: .yellow)
                 StatCard(title: L("insights.noise"), value: t.noiseRemovedDB.map { String(format: "−%.0f dB", $0) } ?? "–",
-                         systemImage: "waveform.badge.minus", help: L("insights.noise.help"))
+                         systemImage: "waveform.badge.minus", tone: .yellow, help: L("insights.noise.help"))
                 StatCard(title: L("insights.voice"), value: t.voiceLevelDB.map { String(format: "%.0f dBFS", $0) } ?? "–",
-                         systemImage: "person.wave.2", help: L("insights.voice.help"))
+                         systemImage: "person.wave.2", tone: .yellow, help: L("insights.voice.help"))
             }
             if t.listenSeconds > 600 && t.loudShare > 0.25 {
-                Label(L("insights.loudWarning"), systemImage: "ear.trianglebadge.exclamationmark")
-                    .font(.caption).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
+                HStack(alignment: .top, spacing: 10) {
+                    IconChip(systemImage: "ear.trianglebadge.exclamationmark", tone: .yellow, size: 24)
+                    Text(L("insights.loudWarning")).font(.system(size: 11.5)).fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(10).frame(maxWidth: .infinity, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Tone.yellow.fill))
             }
-            Text(L("insights.week")).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-            WeekChart(days: insights.lastDays(7))
+            Eyebrow(text: L("insights.week")).padding(.top, 2)
+            Card(padding: 12) { WeekChart(days: insights.lastDays(7)) }
             HStack {
-                Text(L("insights.private")).font(.caption2).foregroundStyle(.secondary)
+                Label(L("insights.private"), systemImage: "lock").font(.system(size: 10.5)).foregroundStyle(Theme.secondary)
                 Spacer()
                 Button(L("reset")) { confirmReset = true }.buttonStyle(.borderless).font(.caption)
                     .confirmationDialog(L("insights.reset.confirm"), isPresented: $confirmReset) {
@@ -298,17 +349,21 @@ struct StatCard: View {
     let title: String
     let value: String
     let systemImage: String
+    var tone: Tone = .gray
     var help: String = ""
     var warn = false
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Image(systemName: systemImage).font(.caption).foregroundStyle(warn ? Color.orange : Color.secondary)
-            Text(value).font(.system(.callout, design: .rounded).weight(.semibold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-            Text(title).font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+        VStack(alignment: .leading, spacing: 6) {
+            IconChip(systemImage: systemImage, tone: warn ? .red : tone, size: 22)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(value).font(.system(size: 14, weight: .semibold)).tracking(-0.2).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                Text(title).font(.system(size: 10.5)).foregroundStyle(Theme.secondary).lineLimit(1).minimumScaleFactor(0.8)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(8)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Color.primary.opacity(0.05)))
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.card))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.line))
         .help(help)
     }
 }
@@ -325,15 +380,16 @@ struct WeekChart: View {
             ForEach(days, id: \.day) { d in
                 BarMark(x: .value("day", label(d)), y: .value("min", d.listenSeconds / 60))
                     .foregroundStyle(by: .value("kind", L("insights.listening")))
-                    .position(by: .value("kind", "a"))
+                    .position(by: .value("kind", "a")).cornerRadius(2)
                 BarMark(x: .value("day", label(d)), y: .value("min", d.talkSeconds / 60))
                     .foregroundStyle(by: .value("kind", L("insights.talking")))
-                    .position(by: .value("kind", "b"))
+                    .position(by: .value("kind", "b")).cornerRadius(2)
             }
         }
-        .chartForegroundStyleScale([L("insights.listening"): Color.accentColor, L("insights.talking"): Color.green])
-        .chartYAxis { AxisMarks(position: .leading) { v in AxisGridLine(); AxisValueLabel { if let m = v.as(Double.self) { Text("\(Int(m))") } } } }
-        .chartLegend(position: .bottom, spacing: 4)
+        .chartForegroundStyleScale([L("insights.listening"): Theme.ink, L("insights.talking"): Color(light: 0xD6A43A, dark: 0xEBC56E)])
+        .chartYAxis { AxisMarks(position: .leading) { v in AxisGridLine().foregroundStyle(Theme.line); AxisValueLabel { if let m = v.as(Double.self) { Text("\(Int(m))") } } } }
+        .chartXAxis { AxisMarks { _ in AxisValueLabel() } }
+        .chartLegend(position: .bottom, spacing: 6)
         .frame(height: 110)
         .font(.caption2)
     }

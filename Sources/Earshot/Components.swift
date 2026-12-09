@@ -55,33 +55,6 @@ final class MeterModel: ObservableObject {
     }
 }
 
-struct LabeledSlider: View {
-    let title: String
-    @Binding var value: Float
-    let range: ClosedRange<Float>
-    var step: Float = 0.5
-    var format: (Float) -> String = { String(format: "%.1f dB", $0) }
-    var body: some View {
-        HStack {
-            Text(title).frame(width: 150, alignment: .leading)
-            Slider(value: Binding(get: { Double(value) }, set: { value = Float(($0 / Double(step)).rounded()) * step }),
-                   in: Double(range.lowerBound)...Double(range.upperBound))
-            Text(format(value)).monospacedDigit().frame(width: 70, alignment: .trailing).foregroundStyle(.secondary)
-        }
-    }
-}
-
-struct SectionTitle: View {
-    let text: String
-    var systemImage: String? = nil
-    var body: some View {
-        HStack(spacing: 6) {
-            if let s = systemImage { Image(systemName: s).foregroundStyle(.secondary) }
-            Text(text).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
-        }
-    }
-}
-
 extension Float {
     var dbString: String { String(format: "%+.1f dB", self) }
 }

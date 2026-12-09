@@ -221,3 +221,28 @@
 "update.install" = "Installieren und neu starten";
 "update.download" = "Download öffnen";
 "update.skip" = "Diese Version überspringen";
+
+/* Redesign */
+"general.section.behavior" = "Verhalten";
+"general.section.performance" = "Leistung";
+"general.section.mute" = "Stummschalten";
+"general.muteHotkey.short" = "Mikrofon per Tastenkürzel stummschalten";
+"tab.general.subtitle" = "Verhalten, Treiber und Updates";
+"tab.headset.subtitle" = "Akku, Stummtaste und EQ direkt im Headset";
+"tab.headphones.subtitle" = "Equalizer und Wiedergabe auf dem Mac";
+"tab.mic.subtitle" = "Die Signalkette für deine Stimme";
+"tab.sidetone.subtitle" = "Die eigene Stimme im Ohr hören";
+"tab.device.subtitle" = "Adapter, Formate und Diagnose";
+"tab.about.subtitle" = "Version, Lizenz und Credits";
+"eq.section" = "Equalizer";
+"headphones.section.playback" = "Wiedergabe";
+"mic.section.levels" = "Klang";
+"mic.section.test" = "Testaufnahme";
+"mic.section.chain" = "Signalkette";
+"ab.title" = "Vergleich A/B";
+"test.start" = "Aufnehmen";
+"device.section.status" = "Status";
+"headset.section.controls" = "Steuerung";
+"headset.eq.active" = "Aktive Voreinstellung";
+"about.website" = "Website";
+"hotkey.short" = "Mic stumm";

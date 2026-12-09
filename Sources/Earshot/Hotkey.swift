@@ -12,6 +12,7 @@ final class Hotkey {
     private let id: UInt32
 
     static let micMuteDisplay = "⌥⌘M"
+    static let micMuteKeys = ["⌥", "⌘", "M"]
 
     init(keyCode: UInt32 = UInt32(kVK_ANSI_M), modifiers: UInt32 = UInt32(optionKey | cmdKey), action: @escaping () -> Void) {
         self.action = action
