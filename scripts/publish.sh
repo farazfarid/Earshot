@@ -18,6 +18,10 @@ V=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" "$VOL/Earshot.
 NOTES="${1:-}"
 cp "$DMG" build/Earshot.dmg
 git tag -a "v$VERSION" -m "Earshot $VERSION" 2>/dev/null || true
+if ! git remote get-url origin >/dev/null 2>&1; then
+  # First publish: create the public repo and link it.
+  gh repo create farazfarid/Earshot --public --description "PlayStation Link headsets (Pulse Elite / Explore) on the Mac: driver, menu bar app, headset control" --source . --remote origin
+fi
 git push origin main "v$VERSION"
 if [[ -n "$NOTES" ]]; then
   gh release create "v$VERSION" build/Earshot.dmg --repo farazfarid/Earshot --title "Earshot $VERSION" --notes-file "$NOTES"
