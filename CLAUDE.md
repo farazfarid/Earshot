@@ -23,11 +23,13 @@ USB-Protokoll (Phase 3): `PROTOCOL.md`.
 - `site/` – Landingpage (statisch).
 
 ## Regeln
-- Kein Netzwerkzugriff, keine Telemetrie in der App.
+- Keine Telemetrie. Einziger Netzwerkzugriff: Update-Prüfung bei GitHub (`UpdateCheck.swift`, vom Founder am 2026-12-09 gewollt).
+  Updates nur mit Team-ID 96J652ZM6T + Apple-Notarisierung; Test ohne Push über `EARSHOT_UPDATE_FEED=<release.json>`.
 - Name ohne „PlayStation“/„Sony“; README-Hinweis „nicht mit Sony verbunden“.
 - Keine Schreibbefehle/Firmware an den Adapter, die nicht exakt aus einem Mitschnitt bekannt sind (PROTOCOL.md).
   HID nur passiv lesen, bis das Protokoll dokumentiert ist.
 - Release: `scripts/release.sh` (Developer ID, Notar-Profil `unstuck-notary`, DMG). Founder hat Notarisierung am 2026-12-09 freigegeben.
+  Veröffentlichen: `VERSION=x scripts/publish.sh` (Push + GitHub-Release mit `Earshot.dmg`), nur auf Ansage des Founders.
   Jede Release-Version: VERSION/BUILD_NUMBER erhöhen; bei Treiberänderung CFBundleVersion in Driver/Info.plist erhöhen (App bietet dann „Treiber aktualisieren“).
 - coreaudiod-Neustart nur mit Ankündigung (Ton fällt kurz aus). Admin-Passwort tippt der Founder selbst.
 - Auf dem ROG Ally (Phase 3): nur mitschneiden und Dateien lesen; nichts installieren/ändern ohne Rückfrage.

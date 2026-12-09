@@ -71,7 +71,7 @@ struct PopoverView: View {
     }
 
     private var statusLine: String {
-        if preview { return L("status.connected") + " · 48 kHz" }
+        if preview { return (link.headset.name ?? L("status.connected")) + " · 48 kHz" }
         if !c.state.driverInstalled { return L("status.driverMissing") }
         guard c.state.connected else { return L("status.disconnected") }
         var s = link.headset.name ?? L("status.connected")

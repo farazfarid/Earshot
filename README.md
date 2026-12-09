@@ -47,7 +47,9 @@ devices in front of the adapter and does the work in software.
 - Switches the system output/input to the headset when the adapter is plugged in, restores the previous devices when unplugged
 - Launch at login, settings remembered, German and English
 - Rebuilds the audio path after sleep/wake
-- No network access, no telemetry
+- Updates itself from GitHub releases: once a day it checks the latest release, verifies the Developer ID
+  team and Apple notarization, swaps the app and relaunches (never while the mic is in use; can be switched off)
+- No telemetry: the update check is the only network request
 
 **Headset control** (through the adapter's control channel, protocol in [PROTOCOL.md](PROTOCOL.md))
 - Battery level in the menu bar
@@ -89,6 +91,7 @@ From source: `scripts/install.sh` builds everything and installs driver + app (a
 ```bash
 scripts/build.sh     # build/Earshot.app (universal) + driver + eartool
 scripts/release.sh   # Developer ID signing, DMG, notarization (maintainer)
+scripts/publish.sh   # push + GitHub release with Earshot.dmg (maintainer, after release.sh)
 scripts/test.sh      # driver harness (loads the driver in-process) + DSP unit tests
 scripts/test.sh --installed   # adds a live loopback test against the installed driver
 build/bin/eartool process in.wav out.wav --preset calls   # run a WAV through the mic chain

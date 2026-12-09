@@ -113,3 +113,13 @@ Rohdaten: `docs/measurements/probe-2026-12-08.txt` (erzeugt mit `Tools/probe.swi
 - Mute ist zweiseitig synchron (Headset-Taste ↔ virtuelles Mic ↔ ⌥⌘M).
 - Diagnose: `eartool link [sidetone N] [eq N] [mute 0|1] [volume N]` (Earshot vorher beenden, Port ist exklusiv).
 - Offen: Adapter A (0ECC) nicht live getestet; Verhalten nach Beenden von Earshot (Adapter bleibt im Treiber-Modus, Abstecken hilft).
+
+## 1.1.0 – Auto-Updater, neues Icon, neue Website (2026-12-09, NICHT gepusht)
+- Founder: Push nach GitHub erst ~18 h später auf seine Ansage. Dann: `VERSION=1.1.0 scripts/publish.sh docs/releases/1.1.0.md`
+  (Remote `origin` fehlt noch: vorher Repo farazfarid/Earshot anlegen/verknüpfen). Danach Website auf Coolify.
+- Updater: `UpdateCheck.swift` (Core, getestet) + `Updater.swift` (App). Einmal täglich GitHub `releases/latest`, Asset `*.dmg`.
+  Installiert nur bei Team-ID 96J652ZM6T, `codesign --verify --deep --strict`, spctl „Notarized Developer ID“, gleicher Bundle-ID
+  und Version; nur in /Applications oder ~/Applications; nie während das Mic benutzt wird; danach Neustart.
+  End-to-End lokal getestet (0.9.9 → 1.1.0 über `EARSHOT_UPDATE_FEED`), fremd signierte DMG wird abgelehnt.
+- Icon: `Packaging/make-icon.swift` Variante „range“ (Punkt + 2 Schallbögen, dunkel). Alternativen: `ring`, `band`.
+- Website `site/`: helles warmes Monochrom, Geist lokal, Bento-Raster, echte Screenshots (`Earshot --snapshot <dir> --light`).

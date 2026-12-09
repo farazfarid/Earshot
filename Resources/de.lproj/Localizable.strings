@@ -51,7 +51,7 @@
 "general.keepMicWarm" = "Mic-Kette dauerhaft laufen lassen";
 "general.keepMicWarm.help" = "Vermeidet ein kurzes Einschwingen der Rauschunterdrückung, wenn eine App das Mikrofon öffnet. Braucht etwas mehr Strom.";
 "general.language" = "Die Sprache folgt deiner macOS-Sprache (Deutsch oder Englisch).";
-"general.privacy" = "Earshot hat keinen Netzwerkzugriff und sammelt keine Daten.";
+"general.privacy" = "Earshot sammelt keine Daten. Die einzige Verbindung ins Internet ist die Update-Prüfung bei GitHub.";
 "eq.enable" = "Equalizer";
 "eq.preamp" = "Vorverstärkung";
 "crossfeed" = "Crossfeed";
@@ -199,3 +199,25 @@
 "headset.sidetone" = "Mithören (Headset)";
 "headset.sidetone.help" = "Das Headset mischt dein Mikrofon selbst ins Ohr, ohne Verzögerung. Unabhängig vom Mithören in Earshot (Tab „Mithören“).";
 "off" = "Aus";
+
+/* Updates */
+"update.title" = "Updates";
+"update.auto" = "Automatisch nach Updates suchen (einmal täglich)";
+"update.autoInstall" = "Updates automatisch installieren";
+"update.checkNow" = "Nach Updates suchen";
+"update.help" = "Earshot fragt dafür nur GitHub nach der neuesten Version und sendet keine persönlichen Daten. Installiert wird nur eine von Apple notarisierte Version mit Earshots Signatur, und nie, während dein Mikrofon benutzt wird.";
+"update.status.idle" = "Version %@";
+"update.status.checking" = "Suche nach Updates …";
+"update.status.upToDate" = "Version %@ ist aktuell";
+"update.status.available" = "Version %@ ist verfügbar";
+"update.status.downloading" = "Update wird geladen …";
+"update.status.installing" = "Update wird installiert …";
+"update.error.network" = "GitHub ist gerade nicht erreichbar.";
+"update.error.install" = "Das Update konnte nicht installiert werden. Lade es von der Website.";
+"update.none.title" = "Earshot ist aktuell";
+"update.none.body" = "Du hast die neueste Version (%@).";
+"update.available.title" = "Earshot %@ ist verfügbar";
+"update.available.body" = "Du hast Version %@.";
+"update.install" = "Installieren und neu starten";
+"update.download" = "Download öffnen";
+"update.skip" = "Diese Version überspringen";

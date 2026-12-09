@@ -13,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     let controller = HeadsetController()
     let hid = HIDMonitor()
     let insights = Insights()
+    lazy var updater = Updater(controller: controller)
     private var muteHotkey: Hotkey?
     var statusItem: NSStatusItem!
     let popover = NSPopover()
@@ -39,6 +40,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ note: Notification) {
         controller.start(headsetLink: !CommandLine.arguments.contains("--snapshot"))
         insights.start(controller)
+        if !CommandLine.arguments.contains("--snapshot") { updater.start() }
         updateHotkey()
         NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
             self?.updateHotkey()
@@ -134,7 +136,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let nav = SettingsNavigation.shared
         nav.tab = tab
         settingsWindow?.contentViewController = NSHostingController(rootView: SettingsView()
-            .environmentObject(controller).environmentObject(hid).environmentObject(nav).environmentObject(insights).environmentObject(controller.link))
+            .environmentObject(controller).environmentObject(hid).environmentObject(nav).environmentObject(insights).environmentObject(controller.link).environmentObject(updater))
         settingsWindow?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
     }
@@ -145,7 +147,7 @@ extension AppDelegate {
     func snapshot(to dir: URL) {
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         func render<V: View>(_ view: V, _ size: NSSize, _ name: String) {
-            let host = NSHostingView(rootView: view.environmentObject(controller).environmentObject(hid).environmentObject(SettingsNavigation.shared).environmentObject(insights).environmentObject(controller.link))
+            let host = NSHostingView(rootView: view.environmentObject(controller).environmentObject(hid).environmentObject(SettingsNavigation.shared).environmentObject(insights).environmentObject(controller.link).environmentObject(updater))
             var size = size
             let fit = host.fittingSize
             if fit.height > 10 && fit.height < size.height && size.width < 500 { size = NSSize(width: max(fit.width, 340), height: fit.height) }
@@ -165,6 +167,9 @@ extension AppDelegate {
             w.orderOut(nil)
         }
         insights.stop()
+        if CommandLine.arguments.contains("--light") { NSApp.appearance = NSAppearance(named: .aqua) }
+        if CommandLine.arguments.contains("--dark") { NSApp.appearance = NSAppearance(named: .darkAqua) }
+        controller.link.loadDemo()
         let saved = UserDefaults.standard.string(forKey: "popoverPage")
         render(PopoverView(openSettings: { _ in }).background(Color(nsColor: .windowBackgroundColor)), NSSize(width: 368, height: 330), "popover-setup")
         UserDefaults.standard.set("controls", forKey: "popoverPage")
@@ -232,6 +237,7 @@ extension AppDelegate {
             m.addItem(item(L("driver.install")) { [weak self] in self?.togglePopover() })
         }
         m.addItem(item(L("settings.title"), key: ",") { [weak self] in self?.openSettings(tab: .general) })
+        m.addItem(item(L("update.checkNow") + "…") { [weak self] in self?.updater.check(userInitiated: true) })
         m.addItem(.separator())
         m.addItem(item(L("quit"), key: "q") { NSApp.terminate(nil) })
         return m

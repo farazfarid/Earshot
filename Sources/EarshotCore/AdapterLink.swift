@@ -326,6 +326,16 @@ public final class AdapterLink: ObservableObject {
 
     private func publish(phase p: Phase) { DispatchQueue.main.async { if self.phase != p { self.phase = p } } }
 
+    /// Example state for screenshots (`--snapshot`); never used with a real adapter.
+    public func loadDemo() {
+        phase = .ready; adapterModel = "0FA3"
+        var h = Headset()
+        h.name = "PULSE Elite"; h.battery = 72; h.micMuted = false; h.volume = 9; h.sidetone = 5; h.eqPreset = 3
+        h.eqGains = [0: [0, 0, 0, 0, 0], 1: [3, 2, 0, 0, 0], 2: [-1, 0, 2, 3, 0], 3: [2, 1, 0, 1, 2], 4: [0, 0, 0, 0, 0], 5: [0, 0, 0, 0, 0]]
+        h.eqNames = [0: "Standard", 1: "Bass Boost", 2: "Shooter", 3: "Audio Mode 1", 4: "Audio Mode 2", 5: "Audio Mode 3"]
+        headset = h
+    }
+
     // MARK: commands (any thread)
 
     private func command(_ m: [UInt8]) { q.async { [weak self] in if self?.phaseIsReady == true { self?.send(m) } } }

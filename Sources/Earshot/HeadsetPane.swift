@@ -74,7 +74,8 @@ struct HeadsetPopoverSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(L("headset.eq")).foregroundStyle(.secondary).frame(width: 52, alignment: .leading)
+                Text(L("tab.headset")).foregroundStyle(.secondary).lineLimit(1).fixedSize().frame(minWidth: 52, alignment: .leading)
+                    .help(L("headset.eq"))
                 Picker("", selection: Binding(get: { link.headset.eqPreset ?? 0 }, set: { link.selectEQ($0) })) {
                     ForEach(0..<6, id: \.self) { Text(HeadsetText.presetName(link, $0)).tag($0) }
                 }.labelsHidden()

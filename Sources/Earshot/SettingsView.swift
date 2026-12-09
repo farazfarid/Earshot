@@ -60,6 +60,9 @@ struct SettingsView: View {
 
 struct GeneralPane: View {
     @EnvironmentObject var c: HeadsetController
+    @EnvironmentObject var updater: Updater
+    @AppStorage("updateCheck") private var updateCheck = true
+    @AppStorage("updateAutoInstall") private var updateAutoInstall = true
     @State private var loginItem = LoginItem.isEnabled
     @State private var loginError: String?
     @AppStorage("muteHotkey") private var muteHotkey = true
@@ -101,6 +104,17 @@ struct GeneralPane: View {
             }
             Text(L("driver.help")).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if let m = driverMessage { Text(m).font(.caption).foregroundStyle(.orange) }
+            Divider()
+            Text(L("update.title")).font(.headline)
+            Toggle(L("update.auto"), isOn: $updateCheck)
+            Toggle(L("update.autoInstall"), isOn: $updateAutoInstall).disabled(!updateCheck).padding(.leading, 20)
+            HStack {
+                Text(updater.statusText).foregroundStyle(.secondary)
+                Spacer()
+                Button(L("update.checkNow")) { updater.check(userInitiated: true) }
+                    .disabled(updater.status == .checking || updater.status == .downloading || updater.status == .installing)
+            }
+            Text(L("update.help")).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Divider()
             Text(L("general.language")).font(.caption).foregroundStyle(.secondary)
             Text(L("general.privacy")).font(.caption).foregroundStyle(.secondary)

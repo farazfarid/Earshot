@@ -51,7 +51,7 @@
 "general.keepMicWarm" = "Keep the mic chain running";
 "general.keepMicWarm.help" = "Avoids a short warm-up of noise suppression when an app opens the mic. Uses a little more power.";
 "general.language" = "Language follows your macOS language (German or English).";
-"general.privacy" = "Earshot has no network access and collects no data.";
+"general.privacy" = "Earshot collects no data. Its only internet connection is the update check on GitHub.";
 "eq.enable" = "Equalizer";
 "eq.preamp" = "Preamp";
 "crossfeed" = "Crossfeed";
@@ -199,3 +199,25 @@
 "headset.sidetone" = "Sidetone (headset)";
 "headset.sidetone.help" = "The headset mixes your mic into your ears itself, with no delay. Separate from Earshot's own sidetone (Sidetone tab).";
 "off" = "Off";
+
+/* Updates */
+"update.title" = "Updates";
+"update.auto" = "Check for updates automatically (once a day)";
+"update.autoInstall" = "Install updates automatically";
+"update.checkNow" = "Check for Updates";
+"update.help" = "Earshot only asks GitHub for the latest version and sends no personal data. It installs only versions notarized by Apple and signed by Earshot, and never while your microphone is in use.";
+"update.status.idle" = "Version %@";
+"update.status.checking" = "Checking for updates …";
+"update.status.upToDate" = "Version %@ is up to date";
+"update.status.available" = "Version %@ is available";
+"update.status.downloading" = "Downloading update …";
+"update.status.installing" = "Installing update …";
+"update.error.network" = "GitHub can't be reached right now.";
+"update.error.install" = "The update couldn't be installed. Download it from the website.";
+"update.none.title" = "Earshot is up to date";
+"update.none.body" = "You have the latest version (%@).";
+"update.available.title" = "Earshot %@ is available";
+"update.available.body" = "You have version %@.";
+"update.install" = "Install and Relaunch";
+"update.download" = "Open Download";
+"update.skip" = "Skip This Version";
