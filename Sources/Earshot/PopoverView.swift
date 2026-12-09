@@ -284,7 +284,7 @@ struct InsightsView: View {
 
     private func duration(_ s: Double) -> String {
         let m = Int(s / 60)
-        return m >= 60 ? String(format: "%d h %02d min", m / 60, m % 60) : "\(m) min"
+        return m >= 60 ? "\(m / 60) h " + String(format: "%02lld", m % 60) + " min" : "\(m) min"
     }
 }
 

@@ -20,6 +20,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var subs: Set<AnyCancellable> = []
     private var eventMonitor: Any?
 
+    /// A new app version can carry a new driver: ask right away instead of hiding it in Settings.
+    private func offerDriverUpdate() {
+        NSApp.activate(ignoringOtherApps: true)
+        let a = NSAlert()
+        a.messageText = L("driver.updatePrompt.title")
+        a.informativeText = L("driver.updatePrompt.body")
+        a.addButton(withTitle: L("driver.update"))
+        a.addButton(withTitle: L("later"))
+        guard a.runModal() == .alertFirstButtonReturn else { return }
+        if let err = DriverInstaller.install(), err != "cancelled" {
+            let e = NSAlert(); e.messageText = L("driver.update"); e.informativeText = err; e.runModal()
+        } else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.controller.restartBridges() }
+        }
+    }
+
     func applicationDidFinishLaunching(_ note: Notification) {
         controller.start()
         insights.start(controller)
@@ -40,6 +56,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         popover.animates = true
         popover.contentViewController = NSHostingController(rootView: PopoverView(openSettings: { [weak self] tab in self?.openSettings(tab: tab) })
             .environmentObject(controller).environmentObject(hid).environmentObject(insights))
+
+        if !CommandLine.arguments.contains("--snapshot") && DriverInstaller.updateAvailable {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.offerDriverUpdate() }
+        }
 
         let ws = NSWorkspace.shared.notificationCenter
         ws.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: .main) { [weak self] _ in

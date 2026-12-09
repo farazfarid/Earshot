@@ -75,7 +75,7 @@
 "mic.eq.presence" = "Präsenz";
 "mic.eq.air" = "Luft";
 "mic.outputGain" = "Ausgangsverstärkung";
-"mic.latency" = "Verarbeitungslatenz: %ld ms";
+"mic.latency" = "Verarbeitungslatenz: %lld ms";
 "gain" = "Verstärkung";
 "frequency" = "Frequenz";
 "strength" = "Stärke";
@@ -101,7 +101,7 @@
 "sidetone.source" = "Quelle";
 "sidetone.direct" = "Direktes Mikrofon (geringste Verzögerung)";
 "sidetone.processed" = "Bearbeitetes Mikrofon (hören, was andere hören)";
-"sidetone.latency" = "Puffer: %ld Frames. Für weniger Verzögerung unter Allgemein „Niedrige Latenz“ einschalten.";
+"sidetone.latency" = "Puffer: %lld Frames. Für weniger Verzögerung unter Allgemein „Niedrige Latenz“ einschalten.";
 "device.adapter" = "Adapter";
 "device.driver" = "Treiber";
 "device.driver.ok" = "Installiert";
@@ -167,3 +167,6 @@
 "menu.testRecording" = "Testaufnahme …";
 "general.muteHotkey" = "Mikrofon in jeder App mit %@ stummschalten";
 "general.muteSound" = "Ton beim Stummschalten";
+"driver.updatePrompt.title" = "Earshot-Treiber aktualisieren?";
+"driver.updatePrompt.body" = "Diese Earshot-Version bringt einen neueren Audiotreiber mit. Klicke auf „Treiber aktualisieren“ und gib im macOS-Dialog dein Mac-Passwort ein. Der Ton fällt etwa 2 Sekunden aus.";
+"later" = "Später";

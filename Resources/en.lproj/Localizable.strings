@@ -75,7 +75,7 @@
 "mic.eq.presence" = "Presence";
 "mic.eq.air" = "Air";
 "mic.outputGain" = "Output gain";
-"mic.latency" = "Processing latency: %ld ms";
+"mic.latency" = "Processing latency: %lld ms";
 "gain" = "Gain";
 "frequency" = "Frequency";
 "strength" = "Strength";
@@ -101,7 +101,7 @@
 "sidetone.source" = "Source";
 "sidetone.direct" = "Direct mic (lowest delay)";
 "sidetone.processed" = "Processed mic (hear what others hear)";
-"sidetone.latency" = "Buffer: %ld frames. Turn on low latency in General for less delay.";
+"sidetone.latency" = "Buffer: %lld frames. Turn on low latency in General for less delay.";
 "device.adapter" = "Adapter";
 "device.driver" = "Driver";
 "device.driver.ok" = "Installed";
@@ -167,3 +167,6 @@
 "menu.testRecording" = "Test recording …";
 "general.muteHotkey" = "Mute the mic with %@ in every app";
 "general.muteSound" = "Play a sound when muting";
+"driver.updatePrompt.title" = "Update the Earshot driver?";
+"driver.updatePrompt.body" = "This version of Earshot comes with a newer audio driver. Click “Update driver” and enter your Mac password in the macOS dialog. Sound stops for about 2 seconds.";
+"later" = "Later";
