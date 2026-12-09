@@ -62,7 +62,7 @@ The adapter repeats the 59-byte status about every 0.3–1.5 s until it gets `03
 | `10` | `48 01 01` | unknown *(version?)* |
 | `11` | `04` → `05` (mute on) → `04` (mute off) | **mic mute from the headset button** (`05` = muted) |
 | `12` | 4 bytes, first byte `02`/`04` then `01` | button / prompt event *(guess: `02` vol, `04` mute, `01` = released or prompt ended)* |
-| `14` | `05` at connect, `05`/`04` after vol up/down on the headset; host wrote `04`…`0e` | **headphone volume**, steps *(guess: 0…15, matches HID usage 0x0A 0…15)* |
+| `14` | `05` at connect, `05`/`04` after vol up/down on the headset; host wrote `04`…`0e` | **headphone volume** in steps. Windows slider below 20 % → 20 % ended at `0a`, 20 % → 80 % ended at `0e`, so the mapping is not linear *(guess: 0…15 on a dB curve, matches HID usage 0x0A 0…15)* |
 | `16` | `0f` → `01` (mute on) → `0f` | changes together with `11` *(mic level?)* |
 | `18` | table: names "Standard", "Bass Boost", "Shooter", "Audio Mode 1–3" and values | EQ presets |
 | `1a` | `01` | unknown |
@@ -81,6 +81,7 @@ Not found yet: **battery level.** Candidates: the 72-byte `09 18 82 03 …` mess
 | 42.5 | headset mic mute on | notify `12 = 04…`, `16 = 01`, `11 = 05` |
 | 50.7 | headset mic mute off | notify `12 = 04…`, `16 = 0f`, `11 = 04` |
 | 111.3, 120.0 | Windows volume slider | host writes `14` in steps (`05`…`0a`, then `0b`…`0e`), headset echoes |
+| ~60–100 | mic boom, PS Link button on the headset (both done) | **no bulk traffic**: handled inside headset/adapter |
 | 141.5 | mic opened in Windows settings | only the UAC stream start, **no** bulk message |
 | – | Windows mic mute | **no traffic**: Windows mutes locally |
 | 166.9 | headset off | `05 10 06 08 10 00`, host acks |
@@ -88,6 +89,7 @@ Not found yet: **battery level.** Candidates: the 72-byte `09 18 82 03 …` mess
 ## Next steps
 1. Confirm on the Mac which interface owns EP 0x0B/0x8B; open it read-only and check that notifications
    arrive (they may need the host acks, which are exact bytes from the capture).
-2. Second capture for: mic boom, the PS Link button on the headset, a known battery level.
+2. Battery: second capture with a known battery level (or a low-battery warning) to find the field.
+   Mic boom and the PS Link button produce no traffic, so Earshot cannot see them.
 3. Earshot: show headset volume (prop 14) and mic mute (prop 11) in the menu bar; optional later: write
    prop 14 when the macOS volume changes (exact write bytes are known).
