@@ -36,3 +36,20 @@ if __name__ == '__main__' and len(sys.argv) > 2 and sys.argv[2] == 'dump':
         if p['xfer'] in (2, 3) and p['data']:
             print('%8.3f %-4s ep%-4s %s len%-4d %s' % (p['t'], XFER[p['xfer']], hex(p['ep']),
                   'H->D' if p['out'] else 'D->H', len(p['data']), p['data'].hex(' ')))
+
+def cobs_decode(b):
+    """Decode one COBS frame (without the trailing 00)."""
+    out, i = bytearray(), 0
+    while i < len(b):
+        code = b[i]; i += 1
+        out += b[i:i + code - 1]; i += code - 1
+        if code < 0xff and i < len(b): out.append(0)
+    return bytes(out)
+
+# python3 Tools/usbpcap.py <file.pcap> cobs   bulk messages, COBS-decoded
+if __name__ == '__main__' and len(sys.argv) > 2 and sys.argv[2] == 'cobs':
+    for p in read(sys.argv[1]):
+        if p['xfer'] == 3 and p['data']:
+            for frame in p['data'].split(b'\x00'):
+                if frame:
+                    print('%8.3f %s %s' % (p['t'], 'H->D' if p['out'] else 'D->H', cobs_decode(frame).hex(' ')))
