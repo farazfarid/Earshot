@@ -18,9 +18,16 @@ value byte whose meaning is proven below). Firmware update traffic is never sent
 | 3 | Audio Streaming, headphones, EP 0x0C iso out | 48 kHz |
 | 4 / 5 | CDC-ACM "SKY76302 Bulk Control/Data" | **control channel**: bulk EP 0x0B (host→adapter), 0x8B (adapter→host) |
 
-That EP 0x0B/0x8B belong to IF 5 is a *(guess)* from the descriptor layout (the captures have no
-descriptors). On macOS IF 4/5 appears as a hidden `cu.usbmodem*` port, so the channel is probably usable
-from user space as a serial port or via IOUSBHost. Verify before writing code.
+EP 0x0B/0x8B belong to **IF 5** (confirmed from the configuration descriptor in `05-adapterB-hub3.pcap`).
+On macOS IF 4/5 is claimed by AppleUSBACM and appears as `/dev/cu.usbmodem*`.
+
+### Two adapter models
+| PID | Sony name (firmware folder) | Seen on |
+|---|---|---|
+| `0ECC` | AdapterA | ROG Ally (captures 02–04) |
+| `0FA3` | Encryption_AdapterB | personal Mac, capture 05 |
+
+Both speak the same protocol; headset property traffic is **plaintext on both**.
 
 Only standard UAC control transfers were seen (SET_INTERFACE, sample rate 48000). No vendor requests.
 
@@ -34,6 +41,26 @@ The first decoded byte is the class:
 | `20` | property message |
 | `30` | acknowledgement |
 | `00`, `18` | pairing records, connect info (not needed for Earshot) |
+
+## Startup (capture 05, adapter plugged in)
+The adapter stays silent until the host sends **hello**. Raw → decoded:
+
+| Raw (as sent) | Decoded | Meaning |
+|---|---|---|
+| `01 02 01 00` → | `00 01` | hello |
+| ← `01 02 01 01 00` | `00 01 00` | hello ack |
+| ← `02 10 01 00` | `10 00` | link status (no headset) |
+| `02 10 01 01 00` → | `10 00 00` | ack |
+
+Afterwards the driver sets a few adapter options (class `00`, adapter properties in group `f0`, e.g. `0c f0`
+link state, `0a f0` link record). None of these are needed for reading headset properties *(to verify on Mac)*.
+
+### Authentication (adapter B)
+When the PS Link app starts, it runs an exchange on adapter property `11 f0`: the host sends an EC P-256 public
+key (`30 43 04 41 04 …`) and a 30-byte value, the adapter answers with an X.509 certificate chain and ECDSA
+signatures (`30 45 02 21 …`) in 41-byte chunks. This proves the adapter is genuine, presumably for firmware updates.
+Earshot does **not** do this. The headset traffic after it is unencrypted, so it seems not to gate anything
+Earshot needs *(to verify on Mac)*.
 
 ## Link status and acks
 | Adapter sends | Host replies | Meaning |
