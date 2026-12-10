@@ -166,23 +166,15 @@ int main(int argc, char **argv) {
         CHECK(err < 1e-9 && rms == 0, "%s: mute gives digital silence", pairs[p].label);
         m = 0; setProp(pairs[p].mute, kAudioBooleanControlPropertyValue, &m, 4);
     }
-    {   // Screen Sharing guard: another process re-muting right after an unmute is ignored, the user still can mute.
-        UInt32 m = 0, got = 1;
+    {   // Screen Sharing mutes the output right after an unmute from another process: that mute must apply.
+        UInt32 m = 0, got = 0;
         setPropAs(1111, outMute, kAudioBooleanControlPropertyValue, &m, 4);
         m = 1; setPropAs(2222, outMute, kAudioBooleanControlPropertyValue, &m, 4);
         getProp(outMute, kAudioBooleanControlPropertyValue, 0, &got, 4);
-        CHECK(got == 0, "output: instant re-mute by another process is ignored");
-        setPropAs(2222, outMute, kAudioBooleanControlPropertyValue, &m, 4);
+        CHECK(got == 1, "output: mute from another process (Screen Sharing) applies");
+        m = 0; setPropAs(2222, outMute, kAudioBooleanControlPropertyValue, &m, 4);
         getProp(outMute, kAudioBooleanControlPropertyValue, 0, &got, 4);
-        CHECK(got == 0, "output: that process stays ignored");
-        setPropAs(1111, outMute, kAudioBooleanControlPropertyValue, &m, 4);
-        getProp(outMute, kAudioBooleanControlPropertyValue, 0, &got, 4);
-        CHECK(got == 1, "output: the user can still mute");
-        m = 0; setPropAs(1111, outMute, kAudioBooleanControlPropertyValue, &m, 4);
-        m = 1; setPropAs(3333, micMute, kAudioBooleanControlPropertyValue, &m, 4);
-        getProp(micMute, kAudioBooleanControlPropertyValue, 0, &got, 4);
-        CHECK(got == 1, "mic mute is not affected by the guard");
-        m = 0; setProp(micMute, kAudioBooleanControlPropertyValue, &m, 4);
+        CHECK(got == 0, "output: unmute after Screen Sharing ends applies");
     }
     CHECK(CFDictionaryGetCount(gStorage) >= 4, "volume/mute persisted to host storage (%ld keys)", CFDictionaryGetCount(gStorage));
 

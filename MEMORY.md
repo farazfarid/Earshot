@@ -16,6 +16,8 @@ Stand: 2026-12-08 abends (Phase 1 fertig, Phase 2 gebaut + offline getestet, Tre
   ferngesteuerten Macs stumm und erzwingt es binnen ~6 ms erneut). Treiber ignoriert seit Build 3 Mute-Anfragen dieses
   Prozesses auf dem Ausgang (Name per proc_name/sysctl; Fallback: anderer Prozess muted < 150 ms nach Unmute).
   Treiber loggt alle Änderungen: `log show --predicate 'subsystem == "com.farazfarid.earshot"'`. Founder: „klappt perfekt“.
+- **1.1.1 (2026-12-10): Guard wieder entfernt** (Treiber 1.0.3, Build 4). Founder: ohne Mute hört er sich und die
+  anderen beim Screen Sharing doppelt (Headset + Gegenseite). Screen-Sharing-Mute wird jetzt wieder befolgt; Logging bleibt.
 
 ## 2026-12-09 – Earshot 0.1.0
 - Umbenannt (Founder: „denk dir einen besseren Namen“): **Earshot**. Keine Mac-App dieses Namens gefunden; GitHub
