@@ -18,6 +18,9 @@ Stand: 2026-12-08 abends (Phase 1 fertig, Phase 2 gebaut + offline getestet, Tre
   Treiber loggt alle Änderungen: `log show --predicate 'subsystem == "com.farazfarid.earshot"'`. Founder: „klappt perfekt“.
 - **1.1.1 (2026-12-10): Guard wieder entfernt** (Treiber 1.0.3, Build 4). Founder: ohne Mute hört er sich und die
   anderen beim Screen Sharing doppelt (Headset + Gegenseite). Screen-Sharing-Mute wird jetzt wieder befolgt; Logging bleibt.
+- **1.1.2 (2026-12-10): Guard wieder drin** (Treiber 1.0.4, Build 5). Mit 1.1.1 war das Headset beim Screen Sharing stumm.
+  Ursache des Doppel-Tons: Screen Sharing überträgt den Ton zusätzlich an den steuernden Mac. Lösung = Guard behalten und
+  den Ton am steuernden Mac (Screen-Sharing-Fenster/Lautstärke) stummschalten. Founder hat das so entschieden.
 
 ## 2026-12-09 – Earshot 0.1.0
 - Umbenannt (Founder: „denk dir einen besseren Namen“): **Earshot**. Keine Mac-App dieses Namens gefunden; GitHub
