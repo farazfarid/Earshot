@@ -120,6 +120,8 @@ Rohdaten: `docs/measurements/probe-2026-12-08.txt` (erzeugt mit `Tools/probe.swi
 - Website live: https://earshot.farazfarid.com – Coolify-App `earshot-site` (UUID in `.coolify-app`), Projekt „LuminaX Websites“,
   öffentliches Repo, Dockerfile in `/site`. Kein Webhook: nach Site-Änderungen Deploy per API anstoßen
   (`ssh root@169.58.117.132` → `POST localhost:8000/api/v1/deploy?uuid=<.coolify-app>`). DNS: Cloudflare A earshot → 169.58.117.132, Proxy an.
+- Product Hunt: Launch 1353454 (producthunt.com/posts/earshot-3), live 2026-12-10 00:01 PT, Account fvrvz.
+  Website zeigt das Live-Badge (Bild von api.producthunt.com, in CSP freigegeben, Datenschutz Abschnitt 6).
 - Updater: `UpdateCheck.swift` (Core, getestet) + `Updater.swift` (App). Einmal täglich GitHub `releases/latest`, Asset `*.dmg`.
   Installiert nur bei Team-ID 96J652ZM6T, `codesign --verify --deep --strict`, spctl „Notarized Developer ID“, gleicher Bundle-ID
   und Version; nur in /Applications oder ~/Applications; nie während das Mic benutzt wird; danach Neustart.
