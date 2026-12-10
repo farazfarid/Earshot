@@ -307,3 +307,8 @@ h2 { font-size: clamp(30px, 3.8vw, 42px); line-height: 1.1; letter-spacing: -0.0
   .foot-in { flex-direction: column; gap: 16px; }
   .nav-end .lang { display: none; }
 }
+
+/* Product Hunt badge under the hero buttons */
+.ph-badge { display: inline-block; margin-top: 22px; line-height: 0; border-radius: 10px; transition: transform .2s ease; }
+.ph-badge:hover { transform: translateY(-1px); }
+.ph-badge img { width: 250px; height: 54px; }
